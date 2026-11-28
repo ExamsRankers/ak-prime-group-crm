@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>Activate Company Account | PRIME CRM</title>
+
+  <style>
+    :root {
+      --bg: #080d18;
+      --panel: #111b2b;
+      --border: #2b394e;
+      --gold: #d6ad61;
+      --gold-light: #f3d99e;
+      --text: #f5f6fa;
+      --muted: #9ba8bb;
+      --green: #36c98f;
+      --red: #f07878;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 25px 16px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(214,173,97,.10), transparent 35%),
+        radial-gradient(ellipse at 90% 85%, rgba(61,104,153,.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .brand {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .brand-mark {
+      width: 45px;
+      height: 45px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f1d99f, #a77b32);
+      color: #101522;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: .6px;
+    }
+
+    .brand-tagline {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+    }
+
+    .card {
+      padding: 34px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: rgba(17,27,43,.96);
+      box-shadow: 0 24px 75px rgba(0,0,0,.35);
+    }
+
+    .icon-circle {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 20px;
+      border: 1px solid rgba(214,173,97,.4);
+      border-radius: 50%;
+      background: rgba(214,173,97,.10);
+      color: var(--gold-light);
+      font-size: 25px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .intro {
+      margin: 12px 0 25px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .email-box {
+      margin-bottom: 23px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #0c1422;
+    }
+
+    .email-label {
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .email-value {
+      overflow-wrap: anywhere;
+      color: var(--gold-light);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field { margin-bottom: 17px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #dce2eb;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .input-wrap { position: relative; }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 48px 0 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      background: #0b1422;
+      color: white;
+      font-size: 13px;
+      transition: border-color .2s;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(214,173,97,.10);
+    }
+
+    input:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .toggle-password {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 45px;
+      height: 48px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .password-hint {
+      margin-top: 7px;
+      color: #8492a7;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .strength {
+      height: 4px;
+      margin-top: 9px;
+      overflow: hidden;
+      border-radius: 5px;
+      background: #263449;
+    }
+
+    .strength-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      transition: width .2s, background .2s;
+    }
+
+    .message {
+      display: none;
+      margin: 15px 0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .message.error {
+      display: block;
+      border: 1px solid rgba(240,120,120,.3);
+      background: rgba(240,120,120,.08);
+      color: #ffaaaa;
+    }
+
+    .message.success {
+      display: block;
+      border: 1px solid rgba(54,201,143,.3);
+      background: rgba(54,201,143,.08);
+      color: #8ee4bd;
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 8px;
+      background: linear-gradient(110deg, #f1d99f, #b68a42);
+      color: #111827;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity .2s, transform .2s;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .success-state {
+      display: none;
+      text-align: center;
+    }
+
+    .success-state .icon-circle {
+      color: var(--green);
+      border-color: rgba(54,201,143,.4);
+      background: rgba(54,201,143,.1);
+    }
+
+    .login-link {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 13px 22px;
+      border-radius: 8px;
+      background: linear-gradient(110deg, #f1d99f, #b68a42);
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .security-note {
+      margin-top: 20px;
+      color: #8290a4;
+      font-size: 10px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 22px;
+      color: #758298;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 25px 20px; }
+      h1 { font-size: 21px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <div class="brand">
+      <div class="brand-mark">PR</div>
+      <div>
+        <div class="brand-name">PRIME CRM</div>
+        <div class="brand-tagline">APNI COMPANY · APNA SYSTEM</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div id="setupSection">
+        <div class="icon-circle">🔐</div>
+
+        <h1>Activate Your Account</h1>
+
+        <p class="intro">
+          Your company has been approved. Create a secure password
+          to activate your Company Admin account.
+        </p>
+
+        <div class="email-box">
+          <div class="email-label">Registered Email</div>
+          <div class="email-value" id="emailDisplay">Loading...</div>
+        </div>
+
+        <form id="setupForm" novalidate>
+          <div class="field">
+            <label for="password">Create Password</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                minlength="8"
+                maxlength="128"
+                autocomplete="new-password"
+                placeholder="Enter a secure password"
+                required
+              >
+              <button class="toggle-password" type="button"
+                data-target="password" aria-label="Show password">
+                Show
+              </button>
+            </div>
+
+            <div class="strength">
+              <div class="strength-bar" id="strengthBar"></div>
+            </div>
+            <div class="password-hint">
+              Use at least 8 characters with a mix of letters,
+              numbers and symbols.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="confirmPassword">Confirm Password</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                minlength="8"
+                maxlength="128"
+                autocomplete="new-password"
+                placeholder="Re-enter your password"
+                required
+              >
+              <button class="toggle-password" type="button"
+                data-target="confirmPassword"
+                aria-label="Show confirm password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div id="message" class="message" role="alert"
+            aria-live="polite"></div>
+
+          <button class="submit-btn" id="submitButton" type="submit">
+            Activate My Account
+          </button>
+        </form>
+
+        <div class="security-note">
+          This invitation link is valid for 24 hours and can only
+          be used once. Never share your password with anyone.
+        </div>
+      </div>
+
+      <div class="success-state" id="successSection">
+        <div class="icon-circle">✓</div>
+        <h1>Account Activated!</h1>
+        <p class="intro">
+          Your Company Admin account is ready.
+          You can now log in to PRIME CRM.
+        </p>
+        <a class="login-link" href="/login.html">Go to Login →</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      © <span id="year"></span> PRIME CRM. All rights reserved.
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+      const invitationToken = params.get("token") || "";
+      const invitationEmail = (params.get("email") || "").trim().toLowerCase();
+
+      const form = document.getElementById("setupForm");
+      const passwordInput = document.getElementById("password");
+      const confirmInput = document.getElementById("confirmPassword");
+      const submitButton = document.getElementById("submitButton");
+      const message = document.getElementById("message");
+
+      document.getElementById("year").textContent =
+        new Date().getFullYear();
+
+      function showMessage(text, type) {
+        message.textContent = text;
+        message.className = `message ${type}`;
+      }
+
+      function clearMessage() {
+        message.textContent = "";
+        message.className = "message";
+      }
+
+      function validateInvitation() {
+        const validToken = /^[a-f0-9]{64}$/i.test(invitationToken);
+        const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invitationEmail);
+
+        if (!validToken || !validEmail) {
+          document.getElementById("emailDisplay").textContent =
+            "Invalid invitation link";
+
+          showMessage(
+            "This invitation link is invalid. Please use the complete link from your email or contact your administrator.",
+            "error"
+          );
+
+          submitButton.disabled = true;
+          passwordInput.disabled = true;
+          confirmInput.disabled = true;
+          return false;
+        }
+
+        document.getElementById("emailDisplay").textContent =
+          invitationEmail;
+
+        return true;
+      }
+
+      document.querySelectorAll(".toggle-password").forEach(button => {
+        button.addEventListener("click", () => {
+          const input = document.getElementById(button.dataset.target);
+          const show = input.type === "password";
+
+          input.type = show ? "text" : "password";
+          button.textContent = show ? "Hide" : "Show";
+          button.setAttribute(
+            "aria-label",
+            show ? "Hide password" : "Show password"
+          );
+        });
+      });
+
+      passwordInput.addEventListener("input", () => {
+        const value = passwordInput.value;
+        let score = 0;
+
+        if (value.length >= 8) score++;
+        if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++;
+        if (/\d/.test(value)) score++;
+        if (/[^a-zA-Z0-9]/.test(value)) score++;
+
+        const bar = document.getElementById("strengthBar");
+        const widths = ["0%", "25%", "50%", "75%", "100%"];
+
+        bar.style.width = widths[score];
+        bar.style.background =
+          score <= 1 ? "#f07878" :
+          score <= 2 ? "#d6ad61" : "#36c98f";
+      });
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        clearMessage();
+
+        if (!validateInvitation()) return;
+
+        const password = passwordInput.value;
+        const confirmPassword = confirmInput.value;
+
+        if (password.length < 8 || password.length > 128) {
+          showMessage(
+            "Password must contain between 8 and 128 characters.",
+            "error"
+          );
+          passwordInput.focus();
+          return;
+        }
+
+        if (password !== confirmPassword) {
+          showMessage("Passwords do not match.", "error");
+          confirmInput.focus();
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Activating Account...";
+
+        try {
+          const response = await fetch("/api/auth/accept-invitation", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify({
+              token: invitationToken,
+              email: invitationEmail,
+              password,
+              confirmPassword
+            })
+          });
+
+          let result;
+
+          try {
+            result = await response.json();
+          } catch {
+            throw new Error("Server returned an invalid response.");
+          }
+
+          if (!response.ok || !result.success) {
+            throw new Error(
+              result.message || "Account activation failed."
+            );
+          }
+
+          form.reset();
+
+          document.getElementById("setupSection").style.display = "none";
+          document.getElementById("successSection").style.display = "block";
+
+          // Remove the one-time token from the browser address bar.
+          window.history.replaceState(
+            {},
+            document.title,
+            "/accept-invitation.html"
+          );
+
+        } catch (error) {
+          showMessage(
+            error.message || "Something went wrong. Please try again.",
+            "error"
+          );
+
+          submitButton.disabled = false;
+          submitButton.textContent = "Activate My Account";
+        }
+      });
+
+      validateInvitation();
+    })();
+  </script>
+</body>
+</html>
