@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>Reports & Analytics | PRIME CRM</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080d18;
+      --sidebar: #0b1220;
+      --panel: #101a2b;
+      --panel2: #131f32;
+      --border: rgba(255,255,255,.075);
+      --gold: #d6ad61;
+      --gold-light: #f0d39a;
+      --text: #f4f5f8;
+      --muted: #8c9bb0;
+      --green: #32c997;
+      --red: #ff7777;
+      --blue: #69aaff;
+      --purple: #b49aff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 25px 16px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s ease;
+    }
+
+    .brand {
+      padding: 4px 12px 27px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-name {
+      color: var(--gold-light);
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 3px;
+      margin-top: 5px;
+    }
+
+    .nav-label {
+      color: #62738b;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      padding: 25px 12px 10px;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 5px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: #a6b3c6;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: .2s;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: rgba(214,173,97,.11);
+      color: var(--gold-light);
+    }
+
+    .nav-icon {
+      width: 19px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding: 18px 8px 0;
+    }
+
+    .admin-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #765b30, #e5c47f);
+      display: grid;
+      place-items: center;
+      color: #111;
+      font-weight: 800;
+    }
+
+    .admin-name {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .admin-role {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 3px;
+    }
+
+    .logout {
+      width: 100%;
+      border: 1px solid var(--border);
+      color: #ff9292;
+      background: transparent;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .logout:hover {
+      background: rgba(255,119,119,.08);
+    }
+
+    .main {
+      margin-left: 250px;
+      width: calc(100% - 250px);
+      padding: 30px 34px 50px;
+      max-width: 1700px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .page-title {
+      font-family: "Playfair Display", serif;
+      font-size: 30px;
+      color: var(--gold-light);
+    }
+
+    .page-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 7px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--green);
+      font-size: 11px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .refresh-btn,
+    .primary-btn {
+      border: 1px solid rgba(214,173,97,.4);
+      background: rgba(214,173,97,.1);
+      color: var(--gold-light);
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .refresh-btn:hover,
+    .primary-btn:hover {
+      background: rgba(214,173,97,.2);
+    }
+
+    .menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: white;
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    .filter-panel {
+      display: flex;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 13px;
+      margin-bottom: 24px;
+    }
+
+    .filter-group {
+      display: grid;
+      gap: 7px;
+    }
+
+    .filter-group label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .filter-group input {
+      min-width: 170px;
+      padding: 10px 12px;
+      background: #0b1423;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      outline: none;
+    }
+
+    .filter-group input:focus {
+      border-color: var(--gold);
+    }
+
+    .filter-hint {
+      color: var(--muted);
+      font-size: 10px;
+      margin-left: auto;
+      align-self: center;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 27px 0 15px;
+    }
+
+    .section-heading h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .section-heading span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 19px;
+      border-radius: 12px;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      right: -22px;
+      top: -25px;
+      width: 85px;
+      height: 85px;
+      border-radius: 50%;
+      background: var(--accent, var(--gold));
+      opacity: .07;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-foot {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 8px;
+    }
+
+    .stat-icon {
+      color: var(--accent, var(--gold));
+      font-size: 19px;
+      margin-bottom: 12px;
+    }
+
+    .accent-green { --accent: var(--green); }
+    .accent-blue { --accent: var(--blue); }
+    .accent-purple { --accent: var(--purple); }
+    .accent-red { --accent: var(--red); }
+    .accent-gold { --accent: var(--gold); }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 21px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .panel-description {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 5px;
+    }
+
+    .metric-list {
+      display: grid;
+      gap: 17px;
+      margin-top: 22px;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 45px;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .metric-name {
+      color: #b9c5d5;
+      text-transform: capitalize;
+      overflow-wrap: anywhere;
+    }
+
+    .metric-track {
+      height: 8px;
+      background: #202c40;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      width: 0;
+      background: var(--gold);
+      border-radius: 20px;
+      transition: width .5s ease;
+    }
+
+    .metric-number {
+      color: var(--gold-light);
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .trend-chart {
+      display: flex;
+      align-items: end;
+      gap: 7px;
+      height: 190px;
+      margin-top: 25px;
+      padding: 10px 3px 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .trend-column {
+      flex: 1;
+      min-width: 15px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trend-bar {
+      width: min(100%, 25px);
+      min-height: 3px;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(180deg, #f0d39a, #98713a);
+      position: relative;
+    }
+
+    .trend-bar:hover {
+      filter: brightness(1.25);
+    }
+
+    .trend-label {
+      font-size: 8px;
+      color: var(--muted);
+      white-space: nowrap;
+      transform: rotate(-35deg);
+      transform-origin: top center;
+      margin-top: 4px;
+    }
+
+    .trend-empty {
+      width: 100%;
+      align-self: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 17px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 400px;
+    }
+
+    th {
+      text-align: left;
+      color: #71839a;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: #d0d8e4;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .company-name {
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      padding: 25px;
+    }
+
+    .revenue-highlight {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--green);
+      margin-top: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .revenue-caption {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 6px;
+    }
+
+    .revenue-breakdown {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .revenue-item {
+      padding: 13px;
+      background: var(--panel2);
+      border-radius: 8px;
+    }
+
+    .revenue-item span {
+      color: var(--muted);
+      font-size: 10px;
+      display: block;
+    }
+
+    .revenue-item strong {
+      display: block;
+      font-size: 17px;
+      margin-top: 7px;
+    }
+
+    .footer-note {
+      color: #687991;
+      font-size: 10px;
+      margin-top: 25px;
+      line-height: 1.7;
+    }
+
+    .loading {
+      opacity: .5;
+      pointer-events: none;
+    }
+
+    .alert {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .alert.error {
+      display: block;
+      background: rgba(255,119,119,.09);
+      border: 1px solid rgba(255,119,119,.25);
+      color: #ffaaaa;
+    }
+
+    .alert.success {
+      display: block;
+      background: rgba(50,201,151,.08);
+      border: 1px solid rgba(50,201,151,.2);
+      color: #7ce0bd;
+    }
+
+    .overlay {
+      display: none;
+    }
+
+    @media (max-width: 1250px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 950px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.65);
+        z-index: 15;
+      }
+
+      .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 25px 20px 40px;
+      }
+
+      .menu-btn {
+        display: block;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .main {
+        padding: 20px 13px 35px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .page-title {
+        font-size: 24px;
+      }
+
+      .top-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .live-status {
+        display: none;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 9px;
+      }
+
+      .stat-card {
+        padding: 14px;
+      }
+
+      .stat-value {
+        font-size: 21px;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-panel {
+        align-items: stretch;
+      }
+
+      .filter-group {
+        width: 100%;
+      }
+
+      .filter-group input {
+        width: 100%;
+      }
+
+      .filter-hint {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-name">PRIME CRM</div>
+      <div class="brand-sub">BUSINESS MANAGEMENT</div>
+    </div>
+
+    <div class="nav-label">Super Admin</div>
+
+    <nav class="nav">
+      <a href="/super-admin/index.html">
+        <span class="nav-icon">⌂</span> Dashboard
+      </a>
+      <a href="/super-admin/registrations.html">
+        <span class="nav-icon">▤</span> Registrations
+      </a>
+      <a href="/super-admin/companies.html">
+        <span class="nav-icon">▦</span> Companies
+      </a>
+      <a href="/super-admin/users.html">
+        <span class="nav-icon">♙</span> Users
+      </a>
+      <a href="/super-admin/plans.html">
+        <span class="nav-icon">◇</span> Plans
+      </a>
+      <a href="/super-admin/billing.html">
+        <span class="nav-icon">₹</span> Billing
+      </a>
+      <a href="/super-admin/reports.html" class="active">
+        <span class="nav-icon">▥</span> Reports & Analytics
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="admin-info">
+        <div class="avatar">SA</div>
+        <div>
+          <div class="admin-name">Super Admin</div>
+          <div class="admin-role">Full System Access</div>
+        </div>
+      </div>
+
+      <button class="logout" id="logoutBtn">↪ Logout</button>
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <main class="main" id="mainContent">
+
+    <header class="topbar">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div>
+          <h1 class="page-title">Reports & Analytics</h1>
+          <p class="page-subtitle">Complete business performance and platform insights</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="live-status">
+          <span class="live-dot"></span>
+          API Connected
+        </div>
+        <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
+      </div>
+    </header>
+
+    <div id="alertBox" class="alert" role="status" aria-live="polite"></div>
+
+    <section class="filter-panel">
+      <div class="filter-group">
+        <label for="startDate">Start Date</label>
+        <input type="date" id="startDate">
+      </div>
+
+      <div class="filter-group">
+        <label for="endDate">End Date</label>
+        <input type="date" id="endDate">
+      </div>
+
+      <button class="primary-btn" id="applyFilterBtn">Apply Filters</button>
+      <button class="refresh-btn" id="last30Btn">Last 30 Days</button>
+
+      <div class="filter-hint" id="rangeLabel">
+        Showing last 30 days
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>Platform Overview</h2>
+      <span id="generatedAt">Waiting for data...</span>
+    </div>
+
+    <section class="stats-grid">
+      <article class="stat-card accent-gold">
+        <div class="stat-icon">▦</div>
+        <div class="stat-label">Total Companies</div>
+        <div class="stat-value" id="totalCompanies">—</div>
+        <div class="stat-foot" id="activeCompanies">Active: —</div>
+      </article>
+
+      <article class="stat-card accent-blue">
+        <div class="stat-icon">♙</div>
+        <div class="stat-label">Total Team Users</div>
+        <div class="stat-value" id="totalUsers">—</div>
+        <div class="stat-foot" id="activeUsers">Active: —</div>
+      </article>
+
+      <article class="stat-card accent-purple">
+        <div class="stat-icon">▤</div>
+        <div class="stat-label">Total Leads</div>
+        <div class="stat-value" id="totalLeads">—</div>
+        <div class="stat-foot" id="newLeads">New in period: —</div>
+      </article>
+
+      <article class="stat-card accent-green">
+        <div class="stat-icon">◇</div>
+        <div class="stat-label">Active Subscriptions</div>
+        <div class="stat-value" id="activeSubscriptions">—</div>
+        <div class="stat-foot" id="totalSubscriptions">Total: —</div>
+      </article>
+
+      <article class="stat-card accent-green">
+        <div class="stat-icon">₹</div>
+        <div class="stat-label">Recorded Revenue</div>
+        <div class="stat-value" id="totalRevenue">—</div>
+        <div class="stat-foot" id="periodRevenue">Selected period: —</div>
+      </article>
+    </section>
+
+    <div class="section-heading">
+      <h2>Business Performance</h2>
+      <span>Based on selected date range</span>
+    </div>
+
+    <section class="content-grid">
+
+      <article class="panel">
+        <h3 class="panel-title">Lead Generation Trend</h3>
+        <p class="panel-description">Daily leads created during the selected period</p>
+        <div class="trend-chart" id="leadTrend">
+          <div class="trend-empty">Loading lead trend...</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 class="panel-title">Revenue Overview</h3>
+        <p class="panel-description">Recorded payment information</p>
+
+        <div class="revenue-highlight" id="revenueMain">₹0</div>
+        <div class="revenue-caption">Total recorded paid payments</div>
+
+        <div class="revenue-breakdown">
+          <div class="revenue-item">
+            <span>Paid Payments</span>
+            <strong id="paidPayments">—</strong>
+          </div>
+          <div class="revenue-item">
+            <span>Pending Payments</span>
+            <strong id="pendingPayments">—</strong>
+          </div>
+          <div class="revenue-item">
+            <span>Failed Payments</span>
+            <strong id="failedPayments">—</strong>
+          </div>
+          <div class="revenue-item">
+            <span>Refunded Payments</span>
+            <strong id="refundedPayments">—</strong>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <div class="section-heading">
+      <h2>Company & User Statistics</h2>
+      <span>Current platform status</span>
+    </div>
+
+    <section class="content-grid">
+
+      <article class="panel">
+        <h3 class="panel-title">Company Status</h3>
+        <p class="panel-description">Company account distribution</p>
+        <div class="metric-list" id="companyMetrics">
+          <div class="trend-empty">Loading...</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 class="panel-title">User Status</h3>
+        <p class="panel-description">Registered team account distribution</p>
+        <div class="metric-list" id="userMetrics">
+          <div class="trend-empty">Loading...</div>
+        </div>
+      </article>
+
+    </section>
+
+    <div class="section-heading">
+      <h2>Lead Analytics</h2>
+      <span>Lead status and acquisition sources</span>
+    </div>
+
+    <section class="content-grid">
+
+      <article class="panel">
+        <h3 class="panel-title">Lead Status Breakdown</h3>
+        <p class="panel-description">Distribution of all recorded leads</p>
+        <div class="metric-list" id="leadMetrics">
+          <div class="trend-empty">Loading...</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 class="panel-title">Lead Sources</h3>
+        <p class="panel-description">Top acquisition channels</p>
+        <div class="metric-list" id="sourceMetrics">
+          <div class="trend-empty">Loading...</div>
+        </div>
+      </article>
+
+    </section>
+
+    <div class="section-heading">
+      <h2>Subscription Analytics</h2>
+      <span>Plan subscription distribution</span>
+    </div>
+
+    <section class="content-grid">
+
+      <article class="panel">
+        <h3 class="panel-title">Subscription Status</h3>
+        <p class="panel-description">Current subscription records</p>
+        <div class="metric-list" id="subscriptionMetrics">
+          <div class="trend-empty">Loading...</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 class="panel-title">Monthly Revenue</h3>
+        <p class="panel-description">Paid payment records by month</p>
+        <div class="metric-list" id="monthlyRevenueMetrics">
+          <div class="trend-empty">Loading...</div>
+        </div>
+      </article>
+
+    </section>
+
+    <div class="section-heading">
+      <h2>Top Performing Companies</h2>
+      <span>Ranked by new leads in selected period</span>
+    </div>
+
+    <section class="panel">
+      <h3 class="panel-title">Company Lead Performance</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Company</th>
+              <th>Total Leads</th>
+            </tr>
+          </thead>
+
+          <tbody id="topCompaniesBody">
+            <tr>
+              <td colspan="3" class="empty-row">Loading companies...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      PRIME CRM Super Admin Analytics · Reports are generated from the connected MongoDB collections.
+      Revenue represents recorded payments with paid status and should not be treated as independently verified bank settlement.
+    </p>
+
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const API_URL = "/api/super-admin/reports";
+  const token = sessionStorage.getItem("prime_crm_token");
+
+  const $ = id => document.getElementById(id);
+
+  const elements = {
+    sidebar: $("sidebar"),
+    overlay: $("overlay"),
+    main: $("mainContent"),
+    alert: $("alertBox"),
+    startDate: $("startDate"),
+    endDate: $("endDate"),
+    refresh: $("refreshBtn"),
+    apply: $("applyFilterBtn")
+  };
+
+  let reportData = null;
+  let loading = false;
+
+  function showAlert(message, type = "error") {
+    elements.alert.className = "alert " + type;
+    elements.alert.textContent = message;
+  }
+
+  function hideAlert() {
+    elements.alert.className = "alert";
+    elements.alert.textContent = "";
+  }
+
+  function number(value) {
+    return new Intl.NumberFormat("en-IN").format(Number(value || 0));
+  }
+
+  function money(value) {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0
+    }).format(Number(value || 0));
+  }
+
+  function formatLabel(value) {
+    return String(value || "Unknown")
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, char => char.toUpperCase());
+  }
+
+  function localDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
+  function setDefaultDates() {
+    const end = new Date();
+    const start = new Date();
+
+    start.setDate(start.getDate() - 30);
+
+    elements.startDate.value = localDate(start);
+    elements.endDate.value = localDate(end);
+
+    updateRangeLabel();
+  }
+
+  function updateRangeLabel() {
+    $("rangeLabel").textContent =
+      `${elements.startDate.value} to ${elements.endDate.value}`;
+  }
+
+  function validateDates() {
+    const start = elements.startDate.value;
+    const end = elements.endDate.value;
+
+    if (!start || !end) {
+      showAlert("Please select both start date and end date.");
+      return false;
+    }
+
+    if (start > end) {
+      showAlert("Start date cannot be after end date.");
+      return false;
+    }
+
+    return true;
+  }
+
+  async function fetchReports() {
+    if (loading) return;
+
+    if (!token) {
+      window.location.replace("/login.html");
+      return;
+    }
+
+    if (!validateDates()) return;
+
+    loading = true;
+    hideAlert();
+
+    elements.main.classList.add("loading");
+    elements.refresh.disabled = true;
+    elements.apply.disabled = true;
+
+    try {
+      const params = new URLSearchParams({
+        startDate: elements.startDate.value,
+        endDate: elements.endDate.value
+      });
+
+      const response = await fetch(`${API_URL}?${params.toString()}`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/json"
+        }
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 401 || response.status === 403) {
+        sessionStorage.removeItem("prime_crm_token");
+        sessionStorage.removeItem("prime_crm_user");
+        window.location.replace("/login.html");
+        return;
+      }
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to load reports.");
+      }
+
+      reportData = result.data;
+
+      renderReports(reportData);
+
+      showAlert("Reports successfully updated.", "success");
+
+      setTimeout(() => {
+        if (elements.alert.classList.contains("success")) {
+          hideAlert();
+        }
+      }, 2500);
+
+    } catch (error) {
+      console.error("Reports error:", error);
+      showAlert(error.message || "Something went wrong.");
+    } finally {
+      loading = false;
+      elements.main.classList.remove("loading");
+      elements.refresh.disabled = false;
+      elements.apply.disabled = false;
+    }
+  }
+
+  function renderReports(data) {
+    if (!data) return;
+
+    const summary = data.summary || {};
+    const companies = data.companies || {};
+    const users = data.users || {};
+    const leads = data.leads || {};
+    const subscriptions = data.subscriptions || {};
+    const revenue = data.revenue || {};
+
+    $("totalCompanies").textContent = number(summary.companies);
+    $("activeCompanies").textContent =
+      `Active: ${number(companies.active)}`;
+
+    $("totalUsers").textContent = number(summary.users);
+    $("activeUsers").textContent =
+      `Active: ${number(users.active)}`;
+
+    $("totalLeads").textContent = number(summary.leads);
+    $("newLeads").textContent =
+      `New in period: ${number(leads.newLeads)}`;
+
+    $("activeSubscriptions").textContent =
+      number(summary.activeSubscriptions);
+
+    $("totalSubscriptions").textContent =
+      `Total: ${number(subscriptions.total)}`;
+
+    $("totalRevenue").textContent = money(summary.recordedRevenue);
+    $("periodRevenue").textContent =
+      `Selected period: ${money(revenue.periodRevenue)}`;
+
+    $("revenueMain").textContent = money(revenue.totalRevenue);
+
+    $("paidPayments").textContent = number(revenue.paidPayments);
+    $("pendingPayments").textContent = number(revenue.pendingPayments);
+    $("failedPayments").textContent = number(revenue.failedPayments);
+    $("refundedPayments").textContent = number(revenue.refundedPayments);
+
+    renderMetrics("companyMetrics", companies.statusBreakdown || {});
+    renderMetrics("userMetrics", users.roleBreakdown || {});
+    renderMetrics("leadMetrics", leads.statusBreakdown || {});
+
+    renderSourceMetrics(leads.sourceBreakdown || []);
+
+    renderMetrics(
+      "subscriptionMetrics",
+      subscriptions.statusBreakdown || {}
+    );
+
+    renderMonthlyRevenue(revenue.monthlyRevenue || []);
+
+    renderLeadTrend(data.dailyLeadTrend || []);
+
+    renderTopCompanies(data.topCompanies || []);
+
+    if (data.generatedAt) {
+      $("generatedAt").textContent =
+        "Generated: " + new Date(data.generatedAt).toLocaleString("en-IN");
+    }
+
+    updateRangeLabel();
+  }
+
+  function renderMetrics(elementId, values) {
+    const container = $(elementId);
+    const entries = Object.entries(values);
+
+    if (!entries.length) {
+      container.innerHTML =
+        '<div class="trend-empty">No records available</div>';
+      return;
+    }
+
+    const max = Math.max(...entries.map(([, value]) => Number(value) || 0), 1);
+
+    container.innerHTML = entries.map(([label, value]) => {
+      const count = Number(value) || 0;
+      const width = Math.max(0, Math.min(100, count / max * 100));
+
+      return `
+        <div class="metric-row">
+          <div class="metric-name">${escapeHTML(formatLabel(label))}</div>
+          <div class="metric-track">
+            <div class="metric-fill" style="width:${width}%"></div>
+          </div>
+          <div class="metric-number">${number(count)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderSourceMetrics(items) {
+    const container = $("sourceMetrics");
+
+    if (!items.length) {
+      container.innerHTML =
+        '<div class="trend-empty">No lead source records available</div>';
+      return;
+    }
+
+    const max = Math.max(...items.map(item => Number(item.count) || 0), 1);
+
+    container.innerHTML = items.map(item => {
+      const count = Number(item.count) || 0;
+      const width = Math.min(100, count / max * 100);
+
+      return `
+        <div class="metric-row">
+          <div class="metric-name">${escapeHTML(formatLabel(item.source))}</div>
+          <div class="metric-track">
+            <div class="metric-fill" style="width:${width}%"></div>
+          </div>
+          <div class="metric-number">${number(count)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderMonthlyRevenue(items) {
+    const container = $("monthlyRevenueMetrics");
+
+    if (!items.length) {
+      container.innerHTML =
+        '<div class="trend-empty">No paid revenue records for this period</div>';
+      return;
+    }
+
+    const max = Math.max(
+      ...items.map(item => Number(item.revenue) || 0),
+      1
+    );
+
+    container.innerHTML = items.map(item => {
+      const date = new Date(item.year, item.month - 1, 1);
+
+      const label = date.toLocaleDateString("en-IN", {
+        month: "short",
+        year: "numeric"
+      });
+
+      const value = Number(item.revenue) || 0;
+      const width = Math.min(100, value / max * 100);
+
+      return `
+        <div class="metric-row">
+          <div class="metric-name">${escapeHTML(label)}</div>
+          <div class="metric-track">
+            <div class="metric-fill" style="width:${width}%"></div>
+          </div>
+          <div class="metric-number">${escapeHTML(money(value))}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderLeadTrend(items) {
+    const container = $("leadTrend");
+
+    if (!items.length) {
+      container.innerHTML =
+        '<div class="trend-empty">No lead activity found in this period</div>';
+      return;
+    }
+
+    const max = Math.max(...items.map(item => Number(item.leads) || 0), 1);
+
+    container.innerHTML = items.map(item => {
+      const value = Number(item.leads) || 0;
+      const height = Math.max(3, value / max * 100);
+
+      const date = new Date(item.date + "T00:00:00");
+
+      const label = date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short"
+      });
+
+      return `
+        <div class="trend-column">
+          <div
+            class="trend-bar"
+            style="height:${height}%"
+            title="${escapeHTML(label)}: ${number(value)} leads"
+          ></div>
+          <div class="trend-label">${escapeHTML(label)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderTopCompanies(items) {
+    const tbody = $("topCompaniesBody");
+
+    if (!items.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="3" class="empty-row">
+            No company lead activity found in this period.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = items.map((company, index) => `
+      <tr>
+        <td>#${index + 1}</td>
+        <td class="company-name">${escapeHTML(company.companyName || "Unknown Company")}</td>
+        <td>${number(company.totalLeads)}</td>
+      </tr>
+    `).join("");
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function closeMenu() {
+    elements.sidebar.classList.remove("open");
+    elements.overlay.classList.remove("show");
+    $("menuBtn").setAttribute("aria-expanded", "false");
+  }
+
+  $("menuBtn").addEventListener("click", () => {
+    const isOpen = elements.sidebar.classList.toggle("open");
+
+    elements.overlay.classList.toggle("show", isOpen);
+    $("menuBtn").setAttribute("aria-expanded", String(isOpen));
+  });
+
+  elements.overlay.addEventListener("click", closeMenu);
+
+  elements.sidebar.querySelectorAll(".nav a").forEach(link => {
+    link.addEventListener("click", closeMenu);
+  });
+
+  $("logoutBtn").addEventListener("click", () => {
+    sessionStorage.removeItem("prime_crm_token");
+    sessionStorage.removeItem("prime_crm_user");
+    window.location.replace("/login.html");
+  });
+
+  elements.refresh.addEventListener("click", fetchReports);
+
+  elements.apply.addEventListener("click", fetchReports);
+
+  $("last30Btn").addEventListener("click", () => {
+    setDefaultDates();
+    fetchReports();
+  });
+
+  elements.startDate.addEventListener("change", updateRangeLabel);
+  elements.endDate.addEventListener("change", updateRangeLabel);
+
+  setDefaultDates();
+  fetchReports();
+
+})();
+</script>
+
+</body>
+</html>
