@@ -5,12 +5,12 @@ function sendResponse(res, status, success, message, data = null) {
   return res.status(status).json({
     success,
     message,
-    ...(data !== null ? { data } : {})
+    ...(data !== null ? { data } : {}),
   });
 }
 
-function parseDate(value, fallback) {
-  if (!value) return fallback;
+function parseDate(value, endOfDay = false) {
+  if (!value) return null;
 
   const date = new Date(value);
 
@@ -18,530 +18,274 @@ function parseDate(value, fallback) {
     return null;
   }
 
+  if (endOfDay) {
+    date.setHours(23, 59, 59, 999);
+  } else {
+    date.setHours(0, 0, 0, 0);
+  }
+
   return date;
 }
 
-function getDateRange(query) {
+function getDateRange(req) {
   const now = new Date();
 
-  const defaultStart = new Date(now);
-  defaultStart.setDate(defaultStart.getDate() - 30);
-  defaultStart.setHours(0, 0, 0, 0);
+  const to = req.query.to
+    ? parseDate(req.query.to, true)
+    : now;
 
-  const startDate = parseDate(query.startDate, defaultStart);
-  const endDate = parseDate(query.endDate, now);
+  const from = req.query.from
+    ? parseDate(req.query.from)
+    : new Date(
+        now.getFullYear(),
+        now.getMonth() - 11,
+        1
+      );
 
-  if (!startDate || !endDate || startDate > endDate) {
-    return null;
+  if (!from || !to) {
+    throw new Error("Invalid report date range.");
   }
 
-  return {
-    startDate,
-    endDate
-  };
+  if (from > to) {
+    throw new Error("Start date cannot be after end date.");
+  }
+
+  const maxRange = 5 * 366 * 24 * 60 * 60 * 1000;
+
+  if (to.getTime() - from.getTime() > maxRange) {
+    throw new Error("Report date range cannot exceed 5 years.");
+  }
+
+  return { from, to };
 }
 
-function dateMatch(field, startDate, endDate) {
+function dateFilter(field, from, to) {
   return {
     [field]: {
-      $gte: startDate,
-      $lte: endDate
-    }
+      $gte: from,
+      $lte: to,
+    },
   };
 }
 
-async function countByStatus(collection, statuses) {
-  const result = await collection.aggregate([
+async function countByStatus(collection, dateQuery = {}) {
+  return collection.aggregate([
+    { $match: dateQuery },
     {
       $group: {
-        _id: `$${statuses}`,
-        count: { $sum: 1 }
-      }
-    }
+        _id: "$status",
+        count: { $sum: 1 },
+      },
+    },
   ]).toArray();
-
-  return Object.fromEntries(
-    result.map(item => [
-      item._id || "unknown",
-      item.count
-    ])
-  );
 }
 
-async function getCompanyReport(db, startDate, endDate) {
-  const companies = db.collection("companies");
+function normalizeStatusCounts(rows) {
+  const result = {};
 
-  const [
-    total,
-    active,
-    pendingActivation,
-    suspended,
-    newlyCreated,
-    statusBreakdown
-  ] = await Promise.all([
-    companies.countDocuments({}),
-    companies.countDocuments({ status: "active" }),
-    companies.countDocuments({ status: "pending_activation" }),
-    companies.countDocuments({ status: "suspended" }),
-    companies.countDocuments(
-      dateMatch("createdAt", startDate, endDate)
-    ),
-    countByStatus(companies, "status")
-  ]);
-
-  return {
-    total,
-    active,
-    pendingActivation,
-    suspended,
-    newlyCreated,
-    statusBreakdown
-  };
-}
-
-async function getUserReport(db, startDate, endDate) {
-  const users = db.collection("users");
-
-  const [
-    total,
-    active,
-    invited,
-    suspended,
-    newUsers,
-    roleBreakdown
-  ] = await Promise.all([
-    users.countDocuments({
-      role: { $ne: "super_admin" }
-    }),
-
-    users.countDocuments({
-      role: { $ne: "super_admin" },
-      status: "active"
-    }),
-
-    users.countDocuments({
-      role: { $ne: "super_admin" },
-      status: "invited"
-    }),
-
-    users.countDocuments({
-      role: { $ne: "super_admin" },
-      status: "suspended"
-    }),
-
-    users.countDocuments({
-      role: { $ne: "super_admin" },
-      ...dateMatch("createdAt", startDate, endDate)
-    }),
-
-    users.aggregate([
-      {
-        $match: {
-          role: { $ne: "super_admin" }
-        }
-      },
-      {
-        $group: {
-          _id: "$role",
-          count: { $sum: 1 }
-        }
-      }
-    ]).toArray()
-  ]);
-
-  return {
-    total,
-    active,
-    invited,
-    suspended,
-    newUsers,
-    roleBreakdown: Object.fromEntries(
-      roleBreakdown.map(item => [
-        item._id || "unknown",
-        item.count
-      ])
-    )
-  };
-}
-
-async function getLeadReport(db, startDate, endDate) {
-  const leads = db.collection("leads");
-
-  const [
-    total,
-    newLeads,
-    statusBreakdown,
-    sourceBreakdown
-  ] = await Promise.all([
-    leads.countDocuments({}),
-
-    leads.countDocuments(
-      dateMatch("createdAt", startDate, endDate)
-    ),
-
-    leads.aggregate([
-      {
-        $group: {
-          _id: "$status",
-          count: { $sum: 1 }
-        }
-      }
-    ]).toArray(),
-
-    leads.aggregate([
-      {
-        $group: {
-          _id: "$source",
-          count: { $sum: 1 }
-        }
-      },
-      {
-        $sort: {
-          count: -1
-        }
-      },
-      {
-        $limit: 10
-      }
-    ]).toArray()
-  ]);
-
-  return {
-    total,
-    newLeads,
-    statusBreakdown: Object.fromEntries(
-      statusBreakdown.map(item => [
-        item._id || "unknown",
-        item.count
-      ])
-    ),
-    sourceBreakdown: sourceBreakdown.map(item => ({
-      source: item._id || "unknown",
-      count: item.count
-    }))
-  };
-}
-
-async function getSubscriptionReport(db, startDate, endDate) {
-  const subscriptions = db.collection("subscriptions");
-
-  const [
-    total,
-    active,
-    trialing,
-    pastDue,
-    cancelled,
-    expired,
-    newSubscriptions,
-    statusBreakdown
-  ] = await Promise.all([
-    subscriptions.countDocuments({}),
-    subscriptions.countDocuments({ status: "active" }),
-    subscriptions.countDocuments({ status: "trialing" }),
-    subscriptions.countDocuments({ status: "past_due" }),
-    subscriptions.countDocuments({ status: "cancelled" }),
-    subscriptions.countDocuments({ status: "expired" }),
-    subscriptions.countDocuments(
-      dateMatch("createdAt", startDate, endDate)
-    ),
-    countByStatus(subscriptions, "status")
-  ]);
-
-  return {
-    total,
-    active,
-    trialing,
-    pastDue,
-    cancelled,
-    expired,
-    newSubscriptions,
-    statusBreakdown
-  };
-}
-
-async function getRevenueReport(db, startDate, endDate) {
-  const payments = db.collection("payments");
-
-  const [
-    totalPayments,
-    paidPayments,
-    pendingPayments,
-    failedPayments,
-    refundedPayments,
-    revenueResult,
-    periodRevenueResult,
-    monthlyRevenue
-  ] = await Promise.all([
-    payments.countDocuments({}),
-    payments.countDocuments({ status: "paid" }),
-    payments.countDocuments({ status: "pending" }),
-    payments.countDocuments({ status: "failed" }),
-    payments.countDocuments({ status: "refunded" }),
-
-    payments.aggregate([
-      {
-        $match: {
-          status: "paid"
-        }
-      },
-      {
-        $group: {
-          _id: null,
-          total: { $sum: "$amount" }
-        }
-      }
-    ]).toArray(),
-
-    payments.aggregate([
-      {
-        $match: {
-          status: "paid",
-          paidAt: {
-            $gte: startDate,
-            $lte: endDate
-          }
-        }
-      },
-      {
-        $group: {
-          _id: null,
-          total: { $sum: "$amount" }
-        }
-      }
-    ]).toArray(),
-
-    payments.aggregate([
-      {
-        $match: {
-          status: "paid",
-          paidAt: {
-            $gte: startDate,
-            $lte: endDate
-          }
-        }
-      },
-      {
-        $group: {
-          _id: {
-            year: {
-              $year: "$paidAt"
-            },
-            month: {
-              $month: "$paidAt"
-            }
-          },
-          revenue: {
-            $sum: "$amount"
-          },
-          payments: {
-            $sum: 1
-          }
-        }
-      },
-      {
-        $sort: {
-          "_id.year": 1,
-          "_id.month": 1
-        }
-      }
-    ]).toArray()
-  ]);
-
-  return {
-    totalPayments,
-    paidPayments,
-    pendingPayments,
-    failedPayments,
-    refundedPayments,
-    totalRevenue: Number(revenueResult[0]?.total || 0),
-    periodRevenue: Number(periodRevenueResult[0]?.total || 0),
-    currency: "INR",
-    monthlyRevenue: monthlyRevenue.map(item => ({
-      year: item._id.year,
-      month: item._id.month,
-      revenue: Number(item.revenue || 0),
-      payments: item.payments
-    }))
-  };
-}
-
-async function getTopCompanies(db, startDate, endDate) {
-  const leads = db.collection("leads");
-  const companies = db.collection("companies");
-
-  const result = await leads.aggregate([
-    {
-      $match: dateMatch("createdAt", startDate, endDate)
-    },
-    {
-      $group: {
-        _id: "$companyId",
-        totalLeads: { $sum: 1 }
-      }
-    },
-    {
-      $sort: {
-        totalLeads: -1
-      }
-    },
-    {
-      $limit: 10
-    }
-  ]).toArray();
-
-  const ids = result
-    .map(item => item._id)
-    .filter(Boolean);
-
-  const objectIds = ids
-    .filter(id => typeof id === "object" && id._bsontype === "ObjectId");
-
-  const stringIds = ids
-    .filter(id => typeof id === "string");
-
-  const companyFilter = [];
-
-  if (objectIds.length) {
-    companyFilter.push({
-      _id: { $in: objectIds }
-    });
+  for (const row of rows) {
+    result[row._id || "unknown"] = row.count;
   }
 
-  if (stringIds.length) {
-    companyFilter.push({
-      _id: { $in: stringIds }
-    });
-  }
-
-  const companyRecords = companyFilter.length
-    ? await companies.find({
-        $or: companyFilter
-      }).project({
-        name: 1,
-        companyName: 1
-      }).toArray()
-    : [];
-
-  const companyMap = new Map(
-    companyRecords.map(company => [
-      company._id.toString(),
-      company
-    ])
-  );
-
-  return result.map(item => {
-    const company = companyMap.get(
-      item._id?.toString()
-    );
-
-    return {
-      companyId: item._id?.toString() || null,
-      companyName: company?.name || company?.companyName || "Unknown Company",
-      totalLeads: item.totalLeads
-    };
-  });
+  return result;
 }
 
-async function getDailyLeadTrend(db, startDate, endDate) {
-  const result = await db.collection("leads").aggregate([
+async function getMonthlyGrowth(
+  collection,
+  dateField,
+  from,
+  to
+) {
+  return collection.aggregate([
     {
-      $match: dateMatch("createdAt", startDate, endDate)
+      $match: dateFilter(dateField, from, to),
     },
     {
       $group: {
         _id: {
-          year: { $year: "$createdAt" },
-          month: { $month: "$createdAt" },
-          day: { $dayOfMonth: "$createdAt" }
+          year: { $year: `$${dateField}` },
+          month: { $month: `$${dateField}` },
         },
-        leads: { $sum: 1 }
-      }
+        count: { $sum: 1 },
+      },
     },
     {
       $sort: {
         "_id.year": 1,
         "_id.month": 1,
-        "_id.day": 1
-      }
-    }
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        year: "$_id.year",
+        month: "$_id.month",
+        count: 1,
+      },
+    },
   ]).toArray();
-
-  return result.map(item => ({
-    date: [
-      item._id.year,
-      String(item._id.month).padStart(2, "0"),
-      String(item._id.day).padStart(2, "0")
-    ].join("-"),
-    leads: item.leads
-  }));
 }
 
-async function getDashboardSummary(db) {
-  const [
-    companies,
-    users,
-    leads,
-    subscriptions,
-    revenue
-  ] = await Promise.all([
-    db.collection("companies").countDocuments({}),
-    db.collection("users").countDocuments({
-      role: { $ne: "super_admin" }
-    }),
-    db.collection("leads").countDocuments({}),
-    db.collection("subscriptions").countDocuments({
-      status: { $in: ["active", "trialing"] }
-    }),
-    db.collection("payments").aggregate([
-      {
-        $match: {
-          status: "paid"
-        }
-      },
+async function getRevenueReport(payments, from, to) {
+  const dateExpression = {
+    $ifNull: ["$paidAt", "$createdAt"],
+  };
+
+  const match = {
+    status: "paid",
+    $expr: {
+      $and: [
+        { $gte: [dateExpression, from] },
+        { $lte: [dateExpression, to] },
+      ],
+    },
+  };
+
+  const [totals, monthly] = await Promise.all([
+    payments.aggregate([
+      { $match: match },
       {
         $group: {
-          _id: null,
-          total: { $sum: "$amount" }
-        }
-      }
-    ]).toArray()
+          _id: "$currency",
+          total: { $sum: "$amount" },
+          transactions: { $sum: 1 },
+        },
+      },
+      {
+        $sort: { total: -1 },
+      },
+    ]).toArray(),
+
+    payments.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: {
+            year: {
+              $year: {
+                date: dateExpression,
+                timezone: "Asia/Kolkata",
+              },
+            },
+            month: {
+              $month: {
+                date: dateExpression,
+                timezone: "Asia/Kolkata",
+              },
+            },
+            currency: { $ifNull: ["$currency", "INR"] },
+          },
+          total: { $sum: "$amount" },
+          transactions: { $sum: 1 },
+        },
+      },
+      {
+        $sort: {
+          "_id.year": 1,
+          "_id.month": 1,
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          year: "$_id.year",
+          month: "$_id.month",
+          currency: "$_id.currency",
+          total: 1,
+          transactions: 1,
+        },
+      },
+    ]).toArray(),
   ]);
 
   return {
-    companies,
-    users,
-    leads,
-    activeSubscriptions: subscriptions,
-    recordedRevenue: Number(revenue[0]?.total || 0),
-    currency: "INR"
+    totals: totals.map((item) => ({
+      currency: item._id || "INR",
+      total: item.total,
+      transactions: item.transactions,
+    })),
+    monthly,
   };
 }
 
+async function getTopPlans(subscriptions, from, to) {
+  return subscriptions.aggregate([
+    {
+      $match: dateFilter("createdAt", from, to),
+    },
+    {
+      $group: {
+        _id: "$planId",
+        subscriptions: { $sum: 1 },
+        revenueValue: { $sum: "$amount" },
+      },
+    },
+    {
+      $sort: {
+        subscriptions: -1,
+      },
+    },
+    {
+      $limit: 10,
+    },
+    {
+      $lookup: {
+        from: "plans",
+        let: { planId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $eq: ["$_id", "$$planId"],
+              },
+            },
+          },
+          {
+            $project: {
+              name: 1,
+              code: 1,
+            },
+          },
+        ],
+        as: "plan",
+      },
+    },
+    {
+      $unwind: {
+        path: "$plan",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        planId: "$_id",
+        planName: {
+          $ifNull: ["$plan.name", "Unknown Plan"],
+        },
+        planCode: "$plan.code",
+        subscriptions: 1,
+        revenueValue: 1,
+      },
+    },
+  ]).toArray();
+}
+
 export default async function handler(req, res) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return sendResponse(
+      res,
+      405,
+      false,
+      "Method not allowed."
+    );
+  }
+
   try {
-    if (req.method !== "GET") {
-      res.setHeader("Allow", "GET");
+    await authenticateRequest(req);
 
-      return sendResponse(
-        res,
-        405,
-        false,
-        "Method not allowed."
-      );
-    }
-
-    const user = await authenticateRequest(req);
-
-    if (!user) {
-      return sendResponse(
-        res,
-        401,
-        false,
-        "Authentication required."
-      );
-    }
-
-    if (user.role !== "super_admin") {
+    if (req.user?.role !== "super_admin") {
       return sendResponse(
         res,
         403,
@@ -550,40 +294,99 @@ export default async function handler(req, res) {
       );
     }
 
-    const range = getDateRange(req.query || {});
-
-    if (!range) {
-      return sendResponse(
-        res,
-        400,
-        false,
-        "Invalid date range. Check startDate and endDate."
-      );
-    }
+    const { from, to } = getDateRange(req);
 
     const db = await connectDB();
 
-    const { startDate, endDate } = range;
+    const companies = db.collection("companies");
+    const users = db.collection("users");
+    const registrations = db.collection("company_registrations");
+    const subscriptions = db.collection("subscriptions");
+    const payments = db.collection("payments");
+
+    const companyDateQuery = dateFilter("createdAt", from, to);
+    const userDateQuery = dateFilter("createdAt", from, to);
+    const registrationDateQuery = dateFilter("createdAt", from, to);
+    const subscriptionDateQuery = dateFilter("createdAt", from, to);
 
     const [
-      summary,
-      companyReport,
-      userReport,
-      leadReport,
-      subscriptionReport,
-      revenueReport,
-      topCompanies,
-      dailyLeadTrend
+      totalCompanies,
+      totalUsers,
+      totalRegistrations,
+      totalSubscriptions,
+      companyStatuses,
+      userStatuses,
+      registrationStatuses,
+      subscriptionStatuses,
+      monthlyCompanies,
+      monthlyUsers,
+      monthlyRegistrations,
+      monthlySubscriptions,
+      revenue,
+      topPlans,
+      totalPayments,
+      activeCompanies,
+      activeUsers,
+      activeSubscriptions,
     ] = await Promise.all([
-      getDashboardSummary(db),
-      getCompanyReport(db, startDate, endDate),
-      getUserReport(db, startDate, endDate),
-      getLeadReport(db, startDate, endDate),
-      getSubscriptionReport(db, startDate, endDate),
-      getRevenueReport(db, startDate, endDate),
-      getTopCompanies(db, startDate, endDate),
-      getDailyLeadTrend(db, startDate, endDate)
+      companies.countDocuments(companyDateQuery),
+
+      users.countDocuments(userDateQuery),
+
+      registrations.countDocuments(registrationDateQuery),
+
+      subscriptions.countDocuments(subscriptionDateQuery),
+
+      countByStatus(companies, companyDateQuery),
+
+      countByStatus(users, userDateQuery),
+
+      countByStatus(registrations, registrationDateQuery),
+
+      countByStatus(subscriptions, subscriptionDateQuery),
+
+      getMonthlyGrowth(companies, "createdAt", from, to),
+
+      getMonthlyGrowth(users, "createdAt", from, to),
+
+      getMonthlyGrowth(registrations, "createdAt", from, to),
+
+      getMonthlyGrowth(subscriptions, "createdAt", from, to),
+
+      getRevenueReport(payments, from, to),
+
+      getTopPlans(subscriptions, from, to),
+
+      payments.countDocuments(
+        dateFilter("createdAt", from, to)
+      ),
+
+      companies.countDocuments({ status: "active" }),
+
+      users.countDocuments({ status: "active" }),
+
+      subscriptions.countDocuments({
+        status: { $in: ["active", "trialing"] },
+      }),
     ]);
+
+    const summary = {
+      newCompanies: totalCompanies,
+      newUsers: totalUsers,
+      newRegistrations: totalRegistrations,
+      newSubscriptions: totalSubscriptions,
+
+      activeCompanies,
+      activeUsers,
+      activeSubscriptions,
+
+      paymentRecords: totalPayments,
+
+      paidTransactions: revenue.totals.reduce(
+        (sum, item) => sum + item.transactions,
+        0
+      ),
+    };
 
     return sendResponse(
       res,
@@ -591,26 +394,49 @@ export default async function handler(req, res) {
       true,
       "Super Admin reports generated successfully.",
       {
-        generatedAt: new Date().toISOString(),
-
-        dateRange: {
-          startDate: startDate.toISOString(),
-          endDate: endDate.toISOString()
+        period: {
+          from: from.toISOString(),
+          to: to.toISOString(),
         },
 
         summary,
-        companies: companyReport,
-        users: userReport,
-        leads: leadReport,
-        subscriptions: subscriptionReport,
-        revenue: revenueReport,
-        topCompanies,
-        dailyLeadTrend
+
+        statuses: {
+          companies: normalizeStatusCounts(companyStatuses),
+          users: normalizeStatusCounts(userStatuses),
+          registrations: normalizeStatusCounts(registrationStatuses),
+          subscriptions: normalizeStatusCounts(subscriptionStatuses),
+        },
+
+        growth: {
+          companies: monthlyCompanies,
+          users: monthlyUsers,
+          registrations: monthlyRegistrations,
+          subscriptions: monthlySubscriptions,
+        },
+
+        revenue,
+
+        topPlans,
+
+        generatedAt: new Date().toISOString(),
       }
     );
-
   } catch (error) {
-    console.error("Super Admin Reports API Error:", error);
+    console.error("Super Admin reports API error:", error);
+
+    if (
+      error.message === "Invalid report date range." ||
+      error.message === "Start date cannot be after end date." ||
+      error.message === "Report date range cannot exceed 5 years."
+    ) {
+      return sendResponse(
+        res,
+        400,
+        false,
+        error.message
+      );
+    }
 
     return sendResponse(
       res,
