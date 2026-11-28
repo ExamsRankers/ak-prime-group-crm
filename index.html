@@ -1,338 +1,1003 @@
+<?php
+declare(strict_types=1);
+
+/*
+|--------------------------------------------------------------------------
+| AK PRIME GROUP - STOCK MARKET CRM
+| Main Application Entry Point
+|--------------------------------------------------------------------------
+*/
+
+if (session_status() === PHP_SESSION_NONE) {
+    $isHttps = (
+        isset($_SERVER['HTTPS']) &&
+        $_SERVER['HTTPS'] !== 'off'
+    );
+
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+
+    session_start();
+}
+
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+
+/*
+|--------------------------------------------------------------------------
+| AUTHENTICATION
+|--------------------------------------------------------------------------
+| login.php must save the user in:
+| $_SESSION['user'] = [
+|   'id' => 1,
+|   'name' => 'Admin',
+|   'email' => 'admin@example.com',
+|   'role' => 'super_admin'
+| ];
+|--------------------------------------------------------------------------
+*/
+
+$user = $_SESSION['user'] ?? null;
+
+// Support alternative session format if used by login.php
+if (!is_array($user) && isset($_SESSION['user_id'])) {
+    $user = [
+        'id' => $_SESSION['user_id'],
+        'name' => $_SESSION['name'] ?? 'User',
+        'email' => $_SESSION['email'] ?? '',
+        'role' => $_SESSION['role'] ?? 'telecaller'
+    ];
+}
+
+if (!is_array($user) || empty($user['id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$name = htmlspecialchars(
+    (string)($user['name'] ?? 'User'),
+    ENT_QUOTES,
+    'UTF-8'
+);
+
+$email = htmlspecialchars(
+    (string)($user['email'] ?? ''),
+    ENT_QUOTES,
+    'UTF-8'
+);
+
+$role = strtolower((string)($user['role'] ?? 'telecaller'));
+
+$allowedRoles = [
+    'super_admin',
+    'admin',
+    'manager',
+    'telecaller',
+    'trader',
+    'client'
+];
+
+if (!in_array($role, $allowedRoles, true)) {
+    http_response_code(403);
+    exit('Access denied. Invalid user role.');
+}
+
+/*
+|--------------------------------------------------------------------------
+| ROLE CONFIGURATION
+|--------------------------------------------------------------------------
+*/
+
+$roleNames = [
+    'super_admin' => 'Super Administrator',
+    'admin'       => 'Administrator',
+    'manager'     => 'Team Manager',
+    'telecaller'  => 'Telecaller',
+    'trader'      => 'Trader',
+    'client'      => 'Client'
+];
+
+$roleName = $roleNames[$role];
+
+/*
+|--------------------------------------------------------------------------
+| NAVIGATION MENUS
+|--------------------------------------------------------------------------
+*/
+
+$menus = [
+
+    'super_admin' => [
+        'Dashboard' => [
+            ['Dashboard', 'dashboard', '▦']
+        ],
+        'Management' => [
+            ['Users Management', 'users', '♙'],
+            ['Managers', 'managers', '♟'],
+            ['Traders', 'traders', '▣'],
+            ['Telecallers', 'telecallers', '☎'],
+            ['Roles & Permissions', 'roles-permissions', '⚙']
+        ],
+        'CRM' => [
+            ['Clients', 'clients', '♧'],
+            ['Leads', 'leads', '◎'],
+            ['Calling Workspace', 'calling', '☎'],
+            ['Call Reports', 'call-reports', '▤'],
+            ['Follow-ups', 'followups', '◷'],
+            ['Campaigns', 'campaigns', '◈']
+        ],
+        'Stock Market' => [
+            ['Market Dashboard', 'market', '⌁'],
+            ['Watchlists', 'watchlists', '☆'],
+            ['Trading', 'trading', '↗'],
+            ['Orders', 'orders', '⇅'],
+            ['Positions', 'positions', '▥'],
+            ['Portfolios', 'portfolios', '▧'],
+            ['Broker Connections', 'broker-connections', '⌘'],
+            ['Trade Approvals', 'trade-approvals', '✓'],
+            ['Risk Management', 'risk-management', '⚠']
+        ],
+        'Business' => [
+            ['Subscriptions', 'subscriptions', '◉'],
+            ['Payments', 'payments', '₹'],
+            ['Reports', 'reports', '▤'],
+            ['Compliance', 'compliance', '⚖'],
+            ['Audit Logs', 'audit-logs', '◷'],
+            ['Settings', 'settings', '⚙']
+        ]
+    ],
+
+    'admin' => [
+        'Dashboard' => [
+            ['Dashboard', 'dashboard', '▦'],
+            ['Users', 'users', '♙'],
+            ['Clients', 'clients', '♧'],
+            ['Leads', 'leads', '◎'],
+            ['Calling', 'calling', '☎'],
+            ['Follow-ups', 'followups', '◷'],
+            ['Campaigns', 'campaigns', '◈'],
+            ['Market Watch', 'market', '⌁'],
+            ['Orders', 'orders', '⇅'],
+            ['Reports', 'reports', '▤'],
+            ['Settings', 'settings', '⚙']
+        ]
+    ],
+
+    'manager' => [
+        'Dashboard' => [
+            ['Dashboard', 'dashboard', '▦'],
+            ['My Team', 'team', '♟'],
+            ['Team Users', 'users', '♙'],
+            ['Clients', 'clients', '♧'],
+            ['Leads', 'leads', '◎'],
+            ['Calling', 'calling', '☎'],
+            ['Follow-ups', 'followups', '◷'],
+            ['Targets', 'targets', '◎'],
+            ['Reports', 'reports', '▤']
+        ]
+    ],
+
+    'telecaller' => [
+        'Workspace' => [
+            ['Dashboard', 'dashboard', '▦'],
+            ['Calling Workspace', 'calling-workspace', '☎'],
+            ['My Clients', 'my-clients', '♧'],
+            ['Call Queue', 'call-queue', '☷'],
+            ['Call History', 'call-history', '◷'],
+            ['Follow-ups', 'followups', '◎'],
+            ['My Tasks', 'tasks', '✓'],
+            ['My Profile', 'profile', '♙']
+        ]
+    ],
+
+    'trader' => [
+        'Trading Desk' => [
+            ['Dashboard', 'dashboard', '▦'],
+            ['Market Watch', 'market-watch', '⌁'],
+            ['Watchlist', 'watchlist', '☆'],
+            ['Order Entry', 'order-entry', '↗'],
+            ['Open Orders', 'open-orders', '⇅'],
+            ['Order History', 'order-history', '◷'],
+            ['Positions', 'positions', '▥'],
+            ['Trade Book', 'trade-book', '▤'],
+            ['Risk Monitor', 'risk-monitor', '⚠'],
+            ['Reports', 'reports', '▧']
+        ]
+    ],
+
+    'client' => [
+        'My Account' => [
+            ['Dashboard', 'dashboard', '▦'],
+            ['My Profile', 'profile', '♙'],
+            ['Broker Connect', 'broker-connect', '⌘'],
+            ['Watchlist', 'watchlist', '☆'],
+            ['Portfolio', 'portfolio', '▧'],
+            ['My Orders', 'orders', '⇅'],
+            ['Trade History', 'trade-history', '◷'],
+            ['Recommendations', 'recommendations', '◎'],
+            ['Consent & Permissions', 'consent', '✓'],
+            ['Subscriptions', 'subscriptions', '◉'],
+            ['Support', 'support', '☏']
+        ]
+    ]
+];
+
+/*
+|--------------------------------------------------------------------------
+| CURRENT PAGE
+|--------------------------------------------------------------------------
+*/
+
+$currentPage = (string)($_GET['page'] ?? 'dashboard');
+
+if (!preg_match('/^[a-z0-9-]+$/', $currentPage)) {
+    $currentPage = 'dashboard';
+}
+
+$allItems = [];
+
+foreach ($menus[$role] as $group => $items) {
+    foreach ($items as $item) {
+        $allItems[$item[1]] = $item[0];
+    }
+}
+
+if (!array_key_exists($currentPage, $allItems)) {
+    $currentPage = 'dashboard';
+}
+
+$pageTitle = $allItems[$currentPage] ?? 'Dashboard';
+
+/*
+|--------------------------------------------------------------------------
+| LOGOUT CSRF TOKEN
+|--------------------------------------------------------------------------
+*/
+
+if (empty($_SESSION['logout_token'])) {
+    $_SESSION['logout_token'] = bin2hex(random_bytes(32));
+}
+
+$logoutToken = htmlspecialchars(
+    $_SESSION['logout_token'],
+    ENT_QUOTES,
+    'UTF-8'
+);
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AK PRIME GROUP | CRM</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
+    <title><?= htmlspecialchars($pageTitle) ?> | AK PRIME GROUP CRM</title>
 
-<style>
-*{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',sans-serif;background:#f5f7fb;color:#172033}
-.sidebar{width:250px;background:#101827;color:#a8b2c5;min-height:100vh}
-.nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
-.nav-item:hover{background:#202c40;color:white}
-.nav-item.active{background:#4338ca;color:white}
-.card{background:white;border:1px solid #e8ebf2;border-radius:16px}
-input,select{outline:none}
-@media(max-width:800px){
-.sidebar{width:70px}
-.sidebar .nav-text,.sidebar .brand-text,.sidebar .section-label{display:none}
-.sidebar .nav-item{justify-content:center}
-.main-content{padding:16px!important}
-}
-</style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar: #111827;
+            --sidebar-hover: #1f2937;
+            --background: #f4f6fb;
+            --white: #ffffff;
+            --text: #172033;
+            --muted: #8a94a6;
+            --border: #e8ecf3;
+            --green: #16a36a;
+            --orange: #f59e0b;
+            --red: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .app {
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            background: var(--sidebar);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform .25s ease;
+        }
+
+        .brand {
+            padding: 25px 20px;
+            border-bottom: 1px solid #273244;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .brand h2 {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .brand p {
+            font-size: 10px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        .user-box {
+            margin: 18px 14px;
+            padding: 14px;
+            background: #1f2937;
+            border-radius: 12px;
+        }
+
+        .user-box strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .user-box span {
+            display: block;
+            color: #9ca3af;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .menu-heading {
+            color: #718096;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 17px 20px 8px;
+        }
+
+        .menu-link {
+            margin: 3px 11px;
+            padding: 11px 13px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 500;
+            transition: .2s;
+        }
+
+        .menu-link:hover {
+            background: var(--sidebar-hover);
+            color: #fff;
+        }
+
+        .menu-link.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .menu-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-bottom {
+            padding: 15px;
+            margin-top: 20px;
+            border-top: 1px solid #273244;
+        }
+
+        .logout-link {
+            color: #fca5a5;
+            display: block;
+            padding: 10px;
+            font-size: 12px;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .status {
+            font-size: 11px;
+            color: var(--green);
+            background: #e8f8f0;
+            padding: 8px 12px;
+            border-radius: 20px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .avatar {
+            height: 36px;
+            width: 36px;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+        }
+
+        .content {
+            padding: 28px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* STATS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 20px;
+        }
+
+        .stat-card p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .stat-card small {
+            display: block;
+            margin-top: 10px;
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .stat-icon {
+            float: right;
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 9px;
+            border-radius: 9px;
+        }
+
+        /* PANELS */
+
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .panel-header h3 {
+            font-size: 14px;
+        }
+
+        .panel-header span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .quick-card {
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            transition: .2s;
+        }
+
+        .quick-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .quick-card .quick-icon {
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .quick-card strong {
+            font-size: 12px;
+            display: block;
+        }
+
+        .quick-card small {
+            font-size: 10px;
+            color: var(--muted);
+            display: block;
+            margin-top: 6px;
+        }
+
+        .module-message {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #1e40af;
+        }
+
+        .mobile-toggle {
+            display: none;
+            border: 0;
+            background: transparent;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .overlay {
+            display: none;
+        }
+
+        @media(max-width:1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:700px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 15px;
+                height: 62px;
+            }
+
+            .topbar h1 {
+                font-size: 15px;
+            }
+
+            .top-right {
+                gap: 8px;
+            }
+
+            .status {
+                display: none;
+            }
+
+            .content {
+                padding: 17px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h3 {
+                font-size: 20px;
+            }
+
+            .quick-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .profile .profile-info {
+                display: none;
+            }
+
+            .overlay.show {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,.45);
+                z-index: 900;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="flex min-h-screen">
+<div class="app">
 
-<!-- SIDEBAR -->
-<aside class="sidebar p-4 flex flex-col">
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
-<div class="flex items-center gap-3 px-2 py-4 mb-6">
-<div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold">AK</div>
-<div class="brand-text">
-<div class="text-white font-extrabold text-sm">AK PRIME GROUP</div>
-<div class="text-xs text-slate-400">Property CRM</div>
-</div>
-</div>
+    <!-- SIDEBAR -->
 
-<div class="section-label text-xs uppercase tracking-widest px-3 mb-3">Workspace</div>
+    <aside class="sidebar" id="sidebar">
 
-<nav class="space-y-1">
-<div class="nav-item active" data-page="Dashboard"><i data-lucide="layout-dashboard"></i><span class="nav-text">Dashboard</span></div>
-<div class="nav-item" data-page="Leads"><i data-lucide="users"></i><span class="nav-text">Leads</span></div>
-<div class="nav-item" data-page="Calling"><i data-lucide="phone"></i><span class="nav-text">Calling Workspace</span></div>
-<div class="nav-item" data-page="Follow-ups"><i data-lucide="calendar-clock"></i><span class="nav-text">Follow-ups</span></div>
-<div class="nav-item" data-page="Site Visits"><i data-lucide="map-pin"></i><span class="nav-text">Site Visits</span></div>
-<div class="nav-item" data-page="Projects"><i data-lucide="building-2"></i><span class="nav-text">Projects</span></div>
-<div class="nav-item" data-page="Deals"><i data-lucide="handshake"></i><span class="nav-text">Deals & Bookings</span></div>
-<div class="nav-item" data-page="Commission"><i data-lucide="wallet"></i><span class="nav-text">Commission</span></div>
-</nav>
+        <div class="brand">
+            <div class="brand-icon">AK</div>
+            <div>
+                <h2>AK PRIME GROUP</h2>
+                <p>STOCK MARKET CRM</p>
+            </div>
+        </div>
 
-<div class="section-label text-xs uppercase tracking-widest px-3 mt-8 mb-3">Management</div>
+        <div class="user-box">
+            <strong><?= $name ?></strong>
+            <span><?= htmlspecialchars($roleName) ?></span>
+        </div>
 
-<nav class="space-y-1">
-<div class="nav-item" data-page="Team"><i data-lucide="user-round"></i><span class="nav-text">Team Members</span></div>
-<div class="nav-item" data-page="Campaigns"><i data-lucide="megaphone"></i><span class="nav-text">Campaigns</span></div>
-<div class="nav-item" data-page="Reports"><i data-lucide="chart-no-axes-column"></i><span class="nav-text">Reports</span></div>
-<div class="nav-item" data-page="Settings"><i data-lucide="settings"></i><span class="nav-text">Settings</span></div>
-</nav>
+        <?php foreach ($menus[$role] as $group => $items): ?>
 
-<div class="mt-auto pt-6">
-<div class="bg-slate-800 rounded-xl p-3 flex items-center gap-3">
-<div class="w-9 h-9 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold">A</div>
-<div class="brand-text">
-<div class="text-white text-xs font-bold">Administrator</div>
-<div class="text-slate-400 text-xs">AK PRIME GROUP</div>
-</div>
-</div>
-</div>
-</aside>
+            <div class="menu-heading">
+                <?= htmlspecialchars($group) ?>
+            </div>
 
-<!-- MAIN -->
-<main class="flex-1 min-w-0">
+            <?php foreach ($items as $item): ?>
 
-<header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-<div>
-<div class="text-xs text-slate-400">AK PRIME GROUP / CRM</div>
-<h1 id="pageTitle" class="text-xl font-extrabold mt-1">Dashboard</h1>
-</div>
+                <a
+                    href="index.php?page=<?= urlencode($item[1]) ?>"
+                    class="menu-link <?= $currentPage === $item[1] ? 'active' : '' ?>"
+                >
+                    <span class="menu-icon">
+                        <?= htmlspecialchars($item[2]) ?>
+                    </span>
 
-<div class="flex items-center gap-3">
-<div class="hidden md:flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-lg text-sm text-slate-500">
-<i data-lucide="search" class="w-4"></i>
-<input placeholder="Search leads..." class="bg-transparent w-36">
-</div>
-<button class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
-<i data-lucide="bell"></i>
-</button>
-</div>
-</header>
+                    <span>
+                        <?= htmlspecialchars($item[0]) ?>
+                    </span>
+                </a>
 
-<div class="main-content p-7">
+            <?php endforeach; ?>
 
-<!-- WELCOME -->
-<div class="flex flex-wrap justify-between items-center gap-4 mb-7">
-<div>
-<h2 class="text-2xl font-extrabold">Welcome back, Admin 👋</h2>
-<p class="text-sm text-slate-500 mt-2">Here's what's happening with your property business.</p>
-</div>
-<button onclick="openLeadModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl text-sm font-bold flex items-center gap-2">
-<i data-lucide="plus" class="w-4"></i> Add New Lead
-</button>
-</div>
+        <?php endforeach; ?>
 
-<!-- STATS -->
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
+        <div class="sidebar-bottom">
 
-<div class="card p-5">
-<div class="flex justify-between items-center">
-<span class="text-sm text-slate-500 font-semibold">Total Leads</span>
-<div class="bg-indigo-50 text-indigo-600 p-2 rounded-lg"><i data-lucide="users"></i></div>
-</div>
-<div class="text-3xl font-extrabold mt-4" id="totalLeads">248</div>
-<div class="text-xs text-emerald-600 mt-2">+12% this month</div>
-</div>
+            <a href="logout.php" class="logout-link">
+                ↪ &nbsp; Logout
+            </a>
 
-<div class="card p-5">
-<div class="flex justify-between items-center">
-<span class="text-sm text-slate-500 font-semibold">Site Visits</span>
-<div class="bg-orange-50 text-orange-600 p-2 rounded-lg"><i data-lucide="map-pin"></i></div>
-</div>
-<div class="text-3xl font-extrabold mt-4">36</div>
-<div class="text-xs text-emerald-600 mt-2">8 scheduled this week</div>
-</div>
+        </div>
 
-<div class="card p-5">
-<div class="flex justify-between items-center">
-<span class="text-sm text-slate-500 font-semibold">Bookings</span>
-<div class="bg-emerald-50 text-emerald-600 p-2 rounded-lg"><i data-lucide="handshake"></i></div>
-</div>
-<div class="text-3xl font-extrabold mt-4">12</div>
-<div class="text-xs text-emerald-600 mt-2">4 this month</div>
-</div>
+    </aside>
 
-<div class="card p-5">
-<div class="flex justify-between items-center">
-<span class="text-sm text-slate-500 font-semibold">Commission</span>
-<div class="bg-amber-50 text-amber-600 p-2 rounded-lg"><i data-lucide="wallet"></i></div>
-</div>
-<div class="text-3xl font-extrabold mt-4">₹4.8L</div>
-<div class="text-xs text-slate-500 mt-2">Demo amount</div>
-</div>
+    <!-- MAIN CONTENT -->
 
-</div>
+    <main class="main">
 
-<!-- CONTENT GRID -->
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <header class="topbar">
 
-<!-- LEADS TABLE -->
-<div class="card xl:col-span-2 overflow-hidden">
+            <div style="display:flex;align-items:center;gap:13px;">
 
-<div class="p-5 border-b border-slate-100 flex justify-between items-center">
-<div>
-<h3 class="font-extrabold">Recent Leads</h3>
-<p class="text-xs text-slate-500 mt-1">Latest customer enquiries</p>
-</div>
-<button onclick="showPage('Leads')" class="text-indigo-600 text-sm font-bold">View all</button>
-</div>
+                <button class="mobile-toggle" onclick="toggleSidebar()">
+                    ☰
+                </button>
 
-<div class="overflow-x-auto">
-<table class="w-full text-left text-sm">
-<thead class="bg-slate-50 text-slate-500 text-xs uppercase">
-<tr>
-<th class="p-4">Customer</th>
-<th class="p-4">Project</th>
-<th class="p-4">Status</th>
-<th class="p-4">Source</th>
-</tr>
-</thead>
-<tbody id="leadTable">
-<tr class="border-t border-slate-100">
-<td class="p-4"><div class="font-bold">Rahul Sharma</div><div class="text-xs text-slate-400">98765 43210</div></td>
-<td class="p-4">Radha Krishna Vatika</td>
-<td class="p-4"><span class="bg-amber-50 text-amber-700 px-2 py-1 rounded-md text-xs">Follow-up</span></td>
-<td class="p-4 text-slate-500">Instagram</td>
-</tr>
-<tr class="border-t border-slate-100">
-<td class="p-4"><div class="font-bold">Priya Verma</div><div class="text-xs text-slate-400">98765 12345</div></td>
-<td class="p-4">Radha Krishna Vatika</td>
-<td class="p-4"><span class="bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md text-xs">Site Visit</span></td>
-<td class="p-4 text-slate-500">Meta Ads</td>
-</tr>
-<tr class="border-t border-slate-100">
-<td class="p-4"><div class="font-bold">Amit Patel</div><div class="text-xs text-slate-400">98765 98765</div></td>
-<td class="p-4">Residential Plots</td>
-<td class="p-4"><span class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded-md text-xs">New Lead</span></td>
-<td class="p-4 text-slate-500">Referral</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
+                <h1><?= htmlspecialchars($pageTitle) ?></h1>
 
-<!-- RIGHT COLUMN -->
-<div class="space-y-6">
+            </div>
 
-<div class="card p-5">
-<h3 class="font-extrabold">Today's Follow-ups</h3>
-<p class="text-xs text-slate-500 mt-1 mb-5">Your scheduled customer calls</p>
+            <div class="top-right">
 
-<div class="space-y-4">
-<div class="flex gap-3">
-<div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="phone"></i></div>
-<div><div class="text-sm font-bold">Rahul Sharma</div><div class="text-xs text-slate-500">11:30 AM · Plot enquiry</div></div>
-</div>
-<div class="flex gap-3">
-<div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"><i data-lucide="calendar"></i></div>
-<div><div class="text-sm font-bold">Priya Verma</div><div class="text-xs text-slate-500">02:00 PM · Site visit</div></div>
-</div>
-</div>
-</div>
+                <span class="status">
+                    ● CRM Online
+                </span>
 
-<div class="card p-5">
-<h3 class="font-extrabold">Lead Sources</h3>
-<p class="text-xs text-slate-500 mt-1 mb-5">Demo distribution</p>
-<div class="space-y-4">
-<div><div class="flex justify-between text-xs mb-2"><span>Meta Ads</span><b>45%</b></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-2 bg-indigo-600 rounded-full w-[45%]"></div></div></div>
-<div><div class="flex justify-between text-xs mb-2"><span>Instagram</span><b>30%</b></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-2 bg-purple-500 rounded-full w-[30%]"></div></div></div>
-<div><div class="flex justify-between text-xs mb-2"><span>Referral</span><b>25%</b></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-2 bg-emerald-500 rounded-full w-[25%]"></div></div></div>
-</div>
-</div>
+                <div class="profile">
 
-</div>
-</div>
+                    <div class="avatar">
+                        <?= strtoupper(substr($name, 0, 1)) ?>
+                    </div>
 
-</div>
-</main>
-</div>
+                    <div class="profile-info">
+                        <div><?= $name ?></div>
+                        <small style="color:#8a94a6">
+                            <?= htmlspecialchars($roleName) ?>
+                        </small>
+                    </div>
 
-<!-- ADD LEAD MODAL -->
-<div id="leadModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-<div class="bg-white rounded-2xl p-6 w-full max-w-md">
-<div class="flex justify-between items-center mb-5">
-<h3 class="text-xl font-extrabold">Add New Lead</h3>
-<button onclick="closeLeadModal()" class="text-slate-400"><i data-lucide="x"></i></button>
-</div>
+                </div>
 
-<form id="leadForm" class="space-y-4">
-<input id="leadName" required placeholder="Customer Name" class="w-full border rounded-xl p-3 text-sm">
-<input id="leadPhone" required placeholder="Phone Number" class="w-full border rounded-xl p-3 text-sm">
-<select id="leadProject" class="w-full border rounded-xl p-3 text-sm">
-<option>Radha Krishna Vatika</option>
-<option>Residential Plots</option>
-<option>Other Project</option>
-</select>
-<select id="leadSource" class="w-full border rounded-xl p-3 text-sm">
-<option>Meta Ads</option>
-<option>Instagram</option>
-<option>WhatsApp</option>
-<option>Referral</option>
-<option>Walk-in</option>
-</select>
-<button class="w-full bg-indigo-600 text-white rounded-xl p-3 font-bold">Save Lead</button>
-</form>
-</div>
+            </div>
+
+        </header>
+
+        <section class="content">
+
+            <?php if ($currentPage === 'dashboard'): ?>
+
+                <div class="welcome">
+
+                    <h2>Welcome back, <?= $name ?> 👋</h2>
+
+                    <p>
+                        AK PRIME GROUP CRM में आपका स्वागत है।
+                        यहां से आप अपनी टीम और ग्राहकों को मैनेज कर सकते हैं।
+                    </p>
+
+                </div>
+
+                <!-- STATISTICS -->
+
+                <div class="stats">
+
+                    <div class="stat-card">
+                        <span class="stat-icon">♧</span>
+                        <p>Total Clients</p>
+                        <h3>--</h3>
+                        <small>Database connection required</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-icon">◎</span>
+                        <p>Total Leads</p>
+                        <h3>--</h3>
+                        <small>Database connection required</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-icon">☎</span>
+                        <p>Total Calls</p>
+                        <h3>--</h3>
+                        <small>Database connection required</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-icon">₹</span>
+                        <p>Revenue</p>
+                        <h3>--</h3>
+                        <small>Database connection required</small>
+                    </div>
+
+                </div>
+
+                <!-- QUICK ACCESS -->
+
+                <div class="panel">
+
+                    <div class="panel-header">
+                        <h3>Quick Access</h3>
+                        <span>CRM Modules</span>
+                    </div>
+
+                    <div class="quick-grid">
+
+                        <?php
+                        $quickItems = [];
+
+                        foreach ($menus[$role] as $items) {
+                            foreach ($items as $item) {
+                                if ($item[1] !== 'dashboard') {
+                                    $quickItems[] = $item;
+                                }
+                            }
+                        }
+
+                        $quickItems = array_slice($quickItems, 0, 8);
+                        ?>
+
+                        <?php foreach ($quickItems as $item): ?>
+
+                            <a
+                                href="index.php?page=<?= urlencode($item[1]) ?>"
+                                class="quick-card"
+                            >
+
+                                <div class="quick-icon">
+                                    <?= htmlspecialchars($item[2]) ?>
+                                </div>
+
+                                <strong>
+                                    <?= htmlspecialchars($item[0]) ?>
+                                </strong>
+
+                                <small>Open Module →</small>
+
+                            </a>
+
+                        <?php endforeach; ?>
+
+                    </div>
+
+                </div>
+
+                <div class="panel">
+
+                    <div class="panel-header">
+                        <h3>Account Information</h3>
+                        <span>Logged-in User</span>
+                    </div>
+
+                    <p style="font-size:12px;line-height:2.1;color:#667085">
+                        <strong>Name:</strong> <?= $name ?><br>
+                        <strong>Email:</strong> <?= $email ?: 'Not provided' ?><br>
+                        <strong>Role:</strong> <?= htmlspecialchars($roleName) ?><br>
+                        <strong>Account ID:</strong>
+                        <?= htmlspecialchars((string)$user['id']) ?>
+                    </p>
+
+                </div>
+
+            <?php else: ?>
+
+                <div class="welcome">
+                    <h2><?= htmlspecialchars($pageTitle) ?></h2>
+                    <p>AK PRIME GROUP CRM — <?= htmlspecialchars($roleName) ?></p>
+                </div>
+
+                <div class="panel">
+
+                    <div class="panel-header">
+                        <h3><?= htmlspecialchars($pageTitle) ?> Module</h3>
+                        <span>AK PRIME GROUP</span>
+                    </div>
+
+                    <div class="module-message">
+
+                        <strong>Module Navigation Working</strong>
+
+                        <p style="margin-top:9px;line-height:1.7">
+                            आप इस module में पहुंच गए हैं।
+                            इसका database-connected functionality,
+                            forms और reports संबंधित module files और
+                            controllers में implement करना बाकी है।
+                        </p>
+
+                    </div>
+
+                    <p style="margin-top:20px;font-size:12px;color:#8a94a6">
+                        Current Module:
+                        <?= htmlspecialchars($currentPage) ?>
+                    </p>
+
+                    <a
+                        href="index.php"
+                        style="display:inline-block;margin-top:15px;background:#2563eb;color:white;padding:11px 17px;border-radius:8px;font-size:12px"
+                    >
+                        ← Back to Dashboard
+                    </a>
+
+                </div>
+
+            <?php endif; ?>
+
+            <footer style="text-align:center;color:#9ca3af;font-size:10px;padding:25px 0">
+                © <?= date('Y') ?> AK PRIME GROUP. All Rights Reserved.
+                <br><br>
+                AK PRIME GROUP CRM
+            </footer>
+
+        </section>
+
+    </main>
+
 </div>
 
 <script>
-lucide.createIcons();
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
 
-function showPage(page){
-document.getElementById('pageTitle').textContent=page;
-document.querySelectorAll('.nav-item').forEach(item=>{
-item.classList.toggle('active',item.dataset.page===page);
-});
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
 }
-
-document.querySelectorAll('.nav-item').forEach(item=>{
-item.addEventListener('click',()=>showPage(item.dataset.page));
-});
-
-function openLeadModal(){
-const modal=document.getElementById('leadModal');
-modal.classList.remove('hidden');
-modal.classList.add('flex');
-}
-
-function closeLeadModal(){
-const modal=document.getElementById('leadModal');
-modal.classList.add('hidden');
-modal.classList.remove('flex');
-}
-
-document.getElementById('leadForm').addEventListener('submit',function(e){
-e.preventDefault();
-
-const name=document.getElementById('leadName').value;
-const phone=document.getElementById('leadPhone').value;
-const project=document.getElementById('leadProject').value;
-const source=document.getElementById('leadSource').value;
-
-const row=document.createElement('tr');
-row.className='border-t border-slate-100';
-
-const customer=document.createElement('td');
-customer.className='p-4';
-const customerName=document.createElement('div');
-customerName.className='font-bold';
-customerName.textContent=name;
-const customerPhone=document.createElement('div');
-customerPhone.className='text-xs text-slate-400';
-customerPhone.textContent=phone;
-customer.append(customerName,customerPhone);
-
-const projectCell=document.createElement('td');
-projectCell.className='p-4';
-projectCell.textContent=project;
-
-const status=document.createElement('td');
-status.className='p-4';
-const badge=document.createElement('span');
-badge.className='bg-indigo-50 text-indigo-700 px-2 py-1 rounded-md text-xs';
-badge.textContent='New Lead';
-status.appendChild(badge);
-
-const sourceCell=document.createElement('td');
-sourceCell.className='p-4 text-slate-500';
-sourceCell.textContent=source;
-
-row.append(customer,projectCell,status,sourceCell);
-document.getElementById('leadTable').prepend(row);
-
-const total=document.getElementById('totalLeads');
-total.textContent=Number(total.textContent)+1;
-
-this.reset();
-closeLeadModal();
-});
-
 </script>
+
 </body>
 </html>
