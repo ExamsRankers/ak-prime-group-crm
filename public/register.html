@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d19">
+
+  <title>Company Registration | PRIME CRM</title>
+  <meta name="description" content="Register your company on PRIME CRM and manage your business with one powerful CRM platform.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 35px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(214,173,85,.13), transparent 30%),
+        radial-gradient(circle at 90% 90%, rgba(36,75,120,.16), transparent 35%),
+        #080d19;
+      color: #fff;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    .register-wrapper {
+      width: 100%;
+      max-width: 570px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .brand-icon {
+      width: 55px;
+      height: 55px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f2d58d, #b88935);
+      color: #080d19;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 2px;
+    }
+
+    .brand h1 span {
+      color: #d6ad55;
+    }
+
+    .brand p {
+      margin: 7px 0 0;
+      color: #9ba7ba;
+      font-size: 13px;
+    }
+
+    .register-card {
+      padding: 34px;
+      border: 1px solid rgba(214,173,85,.2);
+      border-radius: 20px;
+      background: #10192b;
+      box-shadow: 0 25px 70px rgba(0,0,0,.35);
+    }
+
+    .register-heading {
+      margin-bottom: 25px;
+    }
+
+    .register-heading h2 {
+      margin: 0 0 8px;
+      font-size: 25px;
+    }
+
+    .register-heading p {
+      margin: 0;
+      color: #9ba7ba;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .section-label {
+      margin: 25px 0 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #29364b;
+      color: #e5c477;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #e5e9f0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 15px;
+      border: 1px solid #29364b;
+      border-radius: 10px;
+      outline: none;
+      background: #080d19;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      transition: border .2s, box-shadow .2s;
+    }
+
+    .form-group input:focus {
+      border-color: #d6ad55;
+      box-shadow: 0 0 0 3px rgba(214,173,85,.12);
+    }
+
+    .form-group input::placeholder {
+      color: #657187;
+    }
+
+    .field-help {
+      display: block;
+      margin-top: 7px;
+      color: #8996aa;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .subdomain-wrap {
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      border: 1px solid #29364b;
+      border-radius: 10px;
+      background: #080d19;
+    }
+
+    .subdomain-wrap:focus-within {
+      border-color: #d6ad55;
+      box-shadow: 0 0 0 3px rgba(214,173,85,.12);
+    }
+
+    .subdomain-wrap input {
+      min-width: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none !important;
+    }
+
+    .subdomain-suffix {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      background: #182338;
+      color: #d6ad55;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .terms {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 22px 0;
+      color: #aab5c6;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .terms input {
+      margin-top: 3px;
+      accent-color: #d6ad55;
+    }
+
+    .terms a,
+    .login-link a {
+      color: #e5c477;
+      text-decoration: none;
+    }
+
+    .register-button {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f2d58d, #c2933e);
+      color: #080d19;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s, opacity .2s;
+    }
+
+    .register-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .register-button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message {
+      display: none;
+      padding: 13px;
+      margin-bottom: 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .message.error {
+      display: block;
+      color: #ff9da5;
+      background: rgba(220,53,69,.12);
+      border: 1px solid rgba(220,53,69,.3);
+    }
+
+    .message.success {
+      display: block;
+      color: #8de0a2;
+      background: rgba(40,167,69,.12);
+      border: 1px solid rgba(40,167,69,.3);
+    }
+
+    .login-link {
+      margin-top: 23px;
+      text-align: center;
+      color: #9ba7ba;
+      font-size: 13px;
+    }
+
+    .back-home {
+      display: block;
+      margin-top: 22px;
+      text-align: center;
+      color: #aab5c6;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .back-home:hover {
+      color: #e5c477;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      .register-card {
+        padding: 25px 19px;
+      }
+
+      .register-heading h2 {
+        font-size: 22px;
+      }
+
+      .subdomain-suffix {
+        padding: 0 8px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="register-wrapper">
+
+    <header class="brand">
+      <div class="brand-icon">P</div>
+      <h1>PRIME <span>CRM</span></h1>
+      <p>Apni Company, Apna System, Apni Speed</p>
+    </header>
+
+    <section class="register-card">
+
+      <div class="register-heading">
+        <h2>Create Your Company Account</h2>
+        <p>Register your business and get started with PRIME CRM.</p>
+      </div>
+
+      <div
+        id="registerMessage"
+        class="message"
+        role="alert"
+        aria-live="polite"
+      ></div>
+
+      <form id="registerForm">
+
+        <div class="section-label">Company Information</div>
+
+        <div class="form-group">
+          <label for="companyName">Company / Business Name *</label>
+          <input
+            type="text"
+            id="companyName"
+            name="companyName"
+            placeholder="e.g. AK PRIME GROUP"
+            minlength="2"
+            maxlength="100"
+            autocomplete="organization"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="subdomain">Choose Your Company ID *</label>
+
+          <div class="subdomain-wrap">
+            <input
+              type="text"
+              id="subdomain"
+              name="subdomain"
+              placeholder="ak-prime-group"
+              minlength="3"
+              maxlength="30"
+              pattern="[a-z0-9]+([a-z0-9-]*[a-z0-9])?"
+              autocomplete="off"
+              required
+            >
+            <span class="subdomain-suffix">.crm.examsranker.com</span>
+          </div>
+
+          <small class="field-help">
+            Use lowercase letters, numbers and hyphens. This ID must be unique.
+          </small>
+        </div>
+
+        <div class="section-label">Owner / Admin Information</div>
+
+        <div class="form-group">
+          <label for="ownerName">Owner / Admin Full Name *</label>
+          <input
+            type="text"
+            id="ownerName"
+            name="ownerName"
+            placeholder="Enter owner's full name"
+            minlength="2"
+            maxlength="100"
+            autocomplete="name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="email">Business Email Address *</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="name@company.com"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Mobile Number *</label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="10-digit mobile number"
+            inputmode="numeric"
+            pattern="[6-9][0-9]{9}"
+            minlength="10"
+            maxlength="10"
+            autocomplete="tel-national"
+            required
+          >
+          <small class="field-help">
+            Enter a valid 10-digit Indian mobile number.
+          </small>
+        </div>
+
+        <label class="terms">
+          <input type="checkbox" id="acceptTerms" required>
+          <span>
+            I agree to the PRIME CRM
+            <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>
+            and
+            <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.
+            I confirm that the information provided is correct.
+          </span>
+        </label>
+
+        <button
+          type="submit"
+          class="register-button"
+          id="registerButton"
+        >
+          Register Company
+        </button>
+
+      </form>
+
+      <div class="login-link">
+        Already have an account?
+        <a href="/login.html">Sign In</a>
+      </div>
+
+    </section>
+
+    <a href="/" class="back-home">← Back to Homepage</a>
+
+  </main>
+
+  <script>
+    "use strict";
+
+    const registerForm = document.getElementById("registerForm");
+    const registerButton = document.getElementById("registerButton");
+    const registerMessage = document.getElementById("registerMessage");
+
+    const companyNameInput = document.getElementById("companyName");
+    const subdomainInput = document.getElementById("subdomain");
+
+    let subdomainManuallyEdited = false;
+
+    function showMessage(message, type) {
+      registerMessage.textContent = message;
+      registerMessage.className = "message " + type;
+    }
+
+    function createSlug(value) {
+      return value
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 30)
+        .replace(/-+$/g, "");
+    }
+
+    companyNameInput.addEventListener("input", () => {
+      if (!subdomainManuallyEdited) {
+        subdomainInput.value = createSlug(companyNameInput.value);
+      }
+    });
+
+    subdomainInput.addEventListener("input", () => {
+      subdomainManuallyEdited = true;
+
+      subdomainInput.value = subdomainInput.value
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, "")
+        .replace(/-{2,}/g, "-")
+        .slice(0, 30);
+    });
+
+    registerForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!registerForm.reportValidity()) {
+        return;
+      }
+
+      const payload = {
+        companyName: companyNameInput.value.trim(),
+        ownerName: document.getElementById("ownerName").value.trim(),
+        email: document.getElementById("email").value.trim().toLowerCase(),
+        phone: document.getElementById("phone").value.trim(),
+        subdomain: subdomainInput.value.trim().toLowerCase()
+      };
+
+      if (!/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])?$/.test(payload.subdomain)) {
+        showMessage(
+          "Please enter a valid company ID. Use 3–30 lowercase letters, numbers or hyphens.",
+          "error"
+        );
+        return;
+      }
+
+      registerButton.disabled = true;
+      registerButton.textContent = "Registering Company...";
+      registerMessage.className = "message";
+
+      try {
+        const response = await fetch("/api/auth/register-company", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || result.success === false) {
+          throw new Error(
+            result.message ||
+            result.error ||
+            "Company registration failed. Please try again."
+          );
+        }
+
+        const data = result.data || result;
+
+        showMessage(
+          data.message ||
+          result.message ||
+          "Your registration request has been submitted. Follow the verification instructions provided by the system.",
+          "success"
+        );
+
+        registerForm.reset();
+        subdomainManuallyEdited = false;
+
+        if (data.redirectUrl && data.redirectUrl.startsWith("/")) {
+          window.location.assign(data.redirectUrl);
+          return;
+        }
+
+      } catch (error) {
+        showMessage(
+          error.message || "Unable to register. Please try again.",
+          "error"
+        );
+      } finally {
+        registerButton.disabled = false;
+        registerButton.textContent = "Register Company";
+      }
+    });
+  </script>
+</body>
+</html>
