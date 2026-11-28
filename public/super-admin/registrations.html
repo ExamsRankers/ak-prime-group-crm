@@ -1,1 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>Company Registrations | PRIME CRM</title>
 
+  <style>
+    :root {
+      --bg:#080d18;
+      --panel:#111b2b;
+      --panel2:#172337;
+      --border:#2a394e;
+      --gold:#d6ad61;
+      --gold-light:#f3d99e;
+      --text:#f5f6fa;
+      --muted:#9ba8bb;
+      --green:#36c98f;
+      --red:#f07878;
+      --blue:#70aaff;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      min-height:100vh;
+      background:var(--bg);
+      color:var(--text);
+      font-family:Inter,Arial,sans-serif;
+    }
+
+    button,input,select { font:inherit; }
+
+    a { color:inherit; text-decoration:none; }
+
+    .sidebar {
+      position:fixed;
+      inset:0 auto 0 0;
+      z-index:10;
+      width:245px;
+      padding:24px 17px;
+      background:#0d1523;
+      border-right:1px solid var(--border);
+    }
+
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:11px;
+      padding:0 8px 25px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .brand-mark {
+      width:42px;
+      height:42px;
+      display:grid;
+      place-items:center;
+      border-radius:11px;
+      background:linear-gradient(135deg,#f1d99f,#a77b32);
+      color:#111827;
+      font-weight:900;
+    }
+
+    .brand-name { font-size:16px; font-weight:800; }
+    .brand-sub { margin-top:4px; color:var(--muted); font-size:9px; letter-spacing:1px; }
+
+    .nav-label {
+      margin:27px 10px 10px;
+      color:#718096;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:1.3px;
+      text-transform:uppercase;
+    }
+
+    .nav-link {
+      display:block;
+      margin:4px 0;
+      padding:13px 12px;
+      border-radius:8px;
+      color:#aeb9c9;
+      font-size:12px;
+    }
+
+    .nav-link:hover,.nav-link.active {
+      background:rgba(214,173,97,.12);
+      color:var(--gold-light);
+    }
+
+    .sidebar-bottom {
+      position:absolute;
+      right:17px;
+      bottom:20px;
+      left:17px;
+      padding-top:15px;
+      border-top:1px solid var(--border);
+    }
+
+    .admin-name { margin-bottom:12px; font-size:12px; font-weight:700; }
+    .admin-role { margin-top:4px; color:var(--muted); font-size:10px; }
+
+    .logout {
+      width:100%;
+      padding:10px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:transparent;
+      color:#e6a1a1;
+      text-align:left;
+      cursor:pointer;
+    }
+
+    .main {
+      min-height:100vh;
+      margin-left:245px;
+      padding:28px;
+    }
+
+    .topbar {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:15px;
+      margin-bottom:25px;
+    }
+
+    h1 { margin:0; font-size:24px; }
+    .subtitle { margin-top:7px; color:var(--muted); font-size:12px; }
+
+    .top-actions { display:flex; gap:9px; align-items:center; }
+
+    .refresh-btn,.menu-btn {
+      padding:10px 14px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:var(--panel);
+      color:var(--text);
+      cursor:pointer;
+    }
+
+    .menu-btn { display:none; }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:13px;
+      margin-bottom:22px;
+    }
+
+    .stat {
+      padding:18px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:var(--panel);
+    }
+
+    .stat-label { color:var(--muted); font-size:11px; }
+    .stat-number { margin-top:12px; font-size:27px; font-weight:800; }
+    .gold { color:var(--gold-light); }
+    .green { color:var(--green); }
+    .red { color:var(--red); }
+    .blue { color:var(--blue); }
+
+    .panel {
+      padding:20px;
+      border:1px solid var(--border);
+      border-radius:13px;
+      background:var(--panel);
+    }
+
+    .toolbar {
+      display:flex;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .filters {
+      display:flex;
+      flex-wrap:wrap;
+      gap:9px;
+    }
+
+    input,select {
+      min-height:40px;
+      padding:0 12px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      outline:none;
+      background:#0b1422;
+      color:var(--text);
+      font-size:12px;
+    }
+
+    input:focus,select:focus { border-color:var(--gold); }
+
+    .table-wrap { overflow-x:auto; }
+
+    table {
+      width:100%;
+      min-width:850px;
+      border-collapse:collapse;
+    }
+
+    th,td {
+      padding:14px 11px;
+      border-bottom:1px solid var(--border);
+      text-align:left;
+      vertical-align:middle;
+      font-size:11px;
+    }
+
+    th {
+      color:var(--muted);
+      font-size:10px;
+      letter-spacing:.5px;
+      text-transform:uppercase;
+    }
+
+    td { color:#dce2eb; }
+
+    .company-name { font-weight:700; color:white; }
+    .small { margin-top:5px; color:var(--muted); font-size:10px; }
+
+    .badge {
+      display:inline-block;
+      padding:5px 8px;
+      border-radius:20px;
+      font-size:9px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+
+    .pending { background:rgba(214,173,97,.13); color:var(--gold-light); }
+    .approved { background:rgba(54,201,143,.12); color:var(--green); }
+    .rejected { background:rgba(240,120,120,.12); color:var(--red); }
+    .verified { background:rgba(112,170,255,.12); color:var(--blue); }
+    .unverified { background:rgba(240,120,120,.12); color:var(--red); }
+
+    .actions { display:flex; flex-wrap:wrap; gap:6px; }
+
+    .action-btn {
+      padding:7px 9px;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:#182438;
+      color:white;
+      cursor:pointer;
+      font-size:10px;
+    }
+
+    .approve-btn {
+      border-color:rgba(54,201,143,.35);
+      color:var(--green);
+    }
+
+    .reject-btn {
+      border-color:rgba(240,120,120,.35);
+      color:var(--red);
+    }
+
+    button:disabled {
+      opacity:.45;
+      cursor:not-allowed;
+    }
+
+    .empty {
+      padding:35px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    .pagination {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-top:17px;
+      color:var(--muted);
+      font-size:11px;
+    }
+
+    .page-buttons { display:flex; gap:7px; }
+
+    .message {
+      display:none;
+      margin-bottom:16px;
+      padding:12px;
+      border-radius:8px;
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .message.error {
+      display:block;
+      border:1px solid rgba(240,120,120,.3);
+      background:rgba(240,120,120,.08);
+      color:#ffaaaa;
+    }
+
+    .message.success {
+      display:block;
+      border:1px solid rgba(54,201,143,.3);
+      background:rgba(54,201,143,.08);
+      color:#8ee4bd;
+    }
+
+    .modal {
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:30;
+      place-items:center;
+      padding:18px;
+      background:rgba(0,0,0,.72);
+    }
+
+    .modal.open { display:grid; }
+
+    .modal-card {
+      width:100%;
+      max-width:430px;
+      padding:24px;
+      border:1px solid var(--border);
+      border-radius:13px;
+      background:var(--panel);
+    }
+
+    .modal-card h2 { margin:0 0 9px; font-size:18px; }
+    .modal-card p { color:var(--muted); font-size:12px; line-height:1.6; }
+
+    .modal-card textarea {
+      width:100%;
+      min-height:105px;
+      margin:10px 0;
+      padding:12px;
+      resize:vertical;
+      border:1px solid var(--border);
+      border-radius:8px;
+      outline:none;
+      background:#0b1422;
+      color:white;
+      font:inherit;
+      font-size:12px;
+    }
+
+    .modal-actions {
+      display:flex;
+      justify-content:flex-end;
+      gap:9px;
+      margin-top:12px;
+    }
+
+    .primary-btn,.secondary-btn {
+      padding:10px 15px;
+      border:0;
+      border-radius:7px;
+      cursor:pointer;
+      font-size:11px;
+      font-weight:700;
+    }
+
+    .primary-btn { background:var(--gold); color:#111827; }
+    .secondary-btn { background:#253247; color:white; }
+
+    .overlay { display:none; }
+
+    @media(max-width:1050px) {
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+
+    @media(max-width:700px) {
+      .sidebar { transform:translateX(-100%); transition:transform .2s; }
+      .sidebar.open { transform:translateX(0); }
+      .overlay.show {
+        display:block;
+        position:fixed;
+        inset:0;
+        z-index:8;
+        background:rgba(0,0,0,.65);
+      }
+      .main { margin-left:0; padding:18px 13px; }
+      .menu-btn { display:block; }
+      .topbar { align-items:flex-start; }
+      h1 { font-size:19px; }
+      .stats { gap:9px; }
+      .stat { padding:13px; }
+      .stat-number { font-size:23px; }
+      .refresh-btn { padding:10px; }
+      .panel { padding:13px; }
+    }
+
+    @media(max-width:360px) {
+      .stats { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">PR</div>
+      <div>
+        <div class="brand-name">PRIME CRM</div>
+        <div class="brand-sub">ADMIN CONTROL CENTER</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Main Menu</div>
+    <a class="nav-link" href="/super-admin/index.html">▦ &nbsp; Dashboard</a>
+    <a class="nav-link active" href="/super-admin/registrations.html">▣ &nbsp; Registrations</a>
+    <a class="nav-link" href="/super-admin/companies.html">▤ &nbsp; Companies</a>
+    <a class="nav-link" href="/super-admin/users.html">♙ &nbsp; Users & Teams</a>
+
+    <div class="nav-label">Business Management</div>
+    <a class="nav-link" href="/super-admin/plans.html">◇ &nbsp; Subscription Plans</a>
+    <a class="nav-link" href="/super-admin/billing.html">₹ &nbsp; Billing & Payments</a>
+    <a class="nav-link" href="/super-admin/reports.html">▥ &nbsp; Reports</a>
+
+    <div class="nav-label">System</div>
+    <a class="nav-link" href="/super-admin/settings.html">⚙ &nbsp; Settings</a>
+
+    <div class="sidebar-bottom">
+      <div class="admin-name" id="adminName">Super Admin
+        <div class="admin-role">System Administrator</div>
+      </div>
+      <button class="logout" id="logoutButton" type="button">↪ &nbsp; Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-btn" id="menuButton"
+          type="button" aria-label="Open menu"
+          aria-expanded="false" aria-controls="sidebar">☰</button>
+        <div>
+          <h1>Company Registrations</h1>
+          <div class="subtitle">Review and manage company registration requests</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="refresh-btn" id="refreshButton" type="button">
+          ↻ Refresh
+        </button>
+      </div>
+    </header>
+
+    <div id="message" class="message" role="alert" aria-live="polite"></div>
+
+    <section class="stats">
+      <article class="stat">
+        <div class="stat-label">Pending Review</div>
+        <div class="stat-number gold" id="pendingCount">—</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">Approved</div>
+        <div class="stat-number green" id="approvedCount">—</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">Rejected</div>
+        <div class="stat-number red" id="rejectedCount">—</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">Email Verified</div>
+        <div class="stat-number blue" id="verifiedCount">—</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="search" id="searchInput"
+            placeholder="Search current page..." aria-label="Search current page">
+
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="all">All registrations</option>
+            <option value="pending_review">Pending review</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Owner</th>
+              <th>Email / Phone</th>
+              <th>Subdomain</th>
+              <th>Email Status</th>
+              <th>Registration</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="registrationRows">
+            <tr><td colspan="7" class="empty">Loading registrations...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span id="pageInfo">Page 1</span>
+        <div class="page-buttons">
+          <button class="action-btn" id="previousButton" type="button">← Previous</button>
+          <button class="action-btn" id="nextButton" type="button">Next →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="rejectModal" role="dialog"
+    aria-modal="true" aria-labelledby="rejectTitle">
+    <div class="modal-card">
+      <h2 id="rejectTitle">Reject Registration</h2>
+      <p>Please enter a reason. This reason will be saved with the registration.</p>
+      <textarea id="rejectionReason" maxlength="500"
+        placeholder="Enter rejection reason..."></textarea>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="cancelReject" type="button">Cancel</button>
+        <button class="primary-btn" id="confirmReject" type="button">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TOKEN_KEY = "prime_crm_token";
+      const USER_KEY = "prime_crm_user";
+      const token = sessionStorage.getItem(TOKEN_KEY);
+
+      if (!token) {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      let user = {};
+
+      try {
+        user = JSON.parse(sessionStorage.getItem(USER_KEY) || "{}");
+      } catch {
+        user = {};
+      }
+
+      if (user.role && user.role !== "super_admin") {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      const $ = id => document.getElementById(id);
+
+      const state = {
+        page: 1,
+        limit: 10,
+        status: "all",
+        totalPages: 1,
+        registrations: [],
+        loading: false,
+        actionLoading: false,
+        rejectingId: null
+      };
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[char]);
+      }
+
+      function showMessage(text, type = "error") {
+        const el = $("message");
+        el.textContent = text;
+        el.className = `message ${type}`;
+      }
+
+      function clearMessage() {
+        $("message").textContent = "";
+        $("message").className = "message";
+      }
+
+      async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+          ...options,
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/json",
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            ...(options.headers || {})
+          }
+        });
+
+        let result;
+
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error("Server returned an invalid response.");
+        }
+
+        if (response.status === 401) {
+          await logout();
+          throw new Error("Your session has expired.");
+        }
+
+        if (response.status === 403) {
+          throw new Error("Super Admin permission required.");
+        }
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Request failed.");
+        }
+
+        return result;
+      }
+
+      function formatDate(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "—";
+
+        return new Intl.DateTimeFormat("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        }).format(date);
+      }
+
+      function statusBadge(status) {
+        const labels = {
+          pending_review: ["Pending Review", "pending"],
+          approving: ["Approval Processing", "pending"],
+          approved: ["Approved", "approved"],
+          rejected: ["Rejected", "rejected"]
+        };
+
+        const [label, className] = labels[status] ||
+          ["Unknown", "pending"];
+
+        return `<span class="badge ${className}">${label}</span>`;
+      }
+
+      function renderRows() {
+        const search = $("searchInput").value.trim().toLowerCase();
+
+        const filtered = state.registrations.filter(item => {
+          const searchable = [
+            item.companyName,
+            item.ownerName,
+            item.email,
+            item.phone,
+            item.subdomain
+          ].join(" ").toLowerCase();
+
+          return searchable.includes(search);
+        });
+
+        if (!filtered.length) {
+          $("registrationRows").innerHTML =
+            `<tr><td colspan="7" class="empty">No registrations found.</td></tr>`;
+          return;
+        }
+
+        $("registrationRows").innerHTML = filtered.map(item => {
+          const id = escapeHtml(item.id);
+          const isPending = item.status === "pending_review";
+          const verified = item.emailVerified === true;
+
+          return `
+            <tr>
+              <td>
+                <div class="company-name">${escapeHtml(item.companyName)}</div>
+                <div class="small">ID: ${id}</div>
+              </td>
+              <td>${escapeHtml(item.ownerName)}</td>
+              <td>
+                ${escapeHtml(item.email)}
+                <div class="small">${escapeHtml(item.phone)}</div>
+              </td>
+              <td>${escapeHtml(item.subdomain)}</td>
+              <td>
+                <span class="badge ${verified ? "verified" : "unverified"}">
+                  ${verified ? "Verified" : "Not Verified"}
+                </span>
+              </td>
+              <td>
+                ${statusBadge(item.status)}
+                <div class="small">${formatDate(item.createdAt)}</div>
+              </td>
+              <td>
+                <div class="actions">
+                  ${
+                    isPending && verified
+                      ? `<button class="action-btn approve-btn"
+                          data-action="approve" data-id="${id}">
+                          Approve
+                        </button>`
+                      : ""
+                  }
+                  ${
+                    isPending
+                      ? `<button class="action-btn reject-btn"
+                          data-action="reject" data-id="${id}">
+                          Reject
+                        </button>`
+                      : ""
+                  }
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      async function loadRegistrations() {
+        if (state.loading) return;
+
+        state.loading = true;
+        $("refreshButton").disabled = true;
+        clearMessage();
+
+        $("registrationRows").innerHTML =
+          `<tr><td colspan="7" class="empty">Loading registrations...</td></tr>`;
+
+        try {
+          const query = new URLSearchParams({
+            page: String(state.page),
+            limit: String(state.limit),
+            status: state.status
+          });
+
+          const result = await apiRequest(
+            `/api/super-admin/registrations?${query}`
+          );
+
+          const data = result.data || {};
+
+          state.registrations = data.registrations || [];
+          state.totalPages = Math.max(
+            1,
+            Number(data.pagination?.totalPages || 1)
+          );
+
+          const summary = data.summary || {};
+
+          $("pendingCount").textContent = summary.pending ?? 0;
+          $("approvedCount").textContent = summary.approved ?? 0;
+          $("rejectedCount").textContent = summary.rejected ?? 0;
+          $("verifiedCount").textContent = summary.emailVerified ?? 0;
+
+          $("pageInfo").textContent =
+            `Page ${state.page} of ${state.totalPages}`;
+
+          $("previousButton").disabled = state.page <= 1;
+          $("nextButton").disabled = state.page >= state.totalPages;
+
+          renderRows();
+
+        } catch (error) {
+          showMessage(error.message);
+          $("registrationRows").innerHTML =
+            `<tr><td colspan="7" class="empty">Unable to load registrations.</td></tr>`;
+        } finally {
+          state.loading = false;
+          $("refreshButton").disabled = false;
+        }
+      }
+
+      async function approveRegistration(registrationId) {
+        if (state.actionLoading) return;
+
+        const confirmed = window.confirm(
+          "Approve this company? A Company Admin account will be created and an invitation email will be sent."
+        );
+
+        if (!confirmed) return;
+
+        state.actionLoading = true;
+        clearMessage();
+
+        try {
+          const result = await apiRequest(
+            "/api/super-admin/approve-registration",
+            {
+              method: "POST",
+              body: JSON.stringify({ registrationId })
+            }
+          );
+
+          showMessage(
+            result.message || "Company approved and invitation email sent.",
+            "success"
+          );
+
+          // Refresh after the approval API has completed.
+          await loadRegistrations();
+
+        } catch (error) {
+          showMessage(error.message);
+        } finally {
+          state.actionLoading = false;
+        }
+      }
+
+      async function rejectRegistration(registrationId, reason) {
+        if (state.actionLoading) return;
+
+        state.actionLoading = true;
+        clearMessage();
+
+        try {
+          const result = await apiRequest(
+            "/api/super-admin/registrations",
+            {
+              method: "PATCH",
+              body: JSON.stringify({
+                registrationId,
+                action: "reject",
+                rejectionReason: reason
+              })
+            }
+          );
+
+          $("rejectModal").classList.remove("open");
+          $("rejectionReason").value = "";
+          state.rejectingId = null;
+
+          showMessage(
+            result.message || "Registration rejected.",
+            "success"
+          );
+
+          await loadRegistrations();
+
+        } catch (error) {
+          showMessage(error.message);
+        } finally {
+          state.actionLoading = false;
+        }
+      }
+
+      async function logout() {
+        try {
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`
+            }
+          });
+        } catch {
+          // Local session is cleared regardless.
+        }
+
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(USER_KEY);
+        window.location.replace("/login.html");
+      }
+
+      $("registrationRows").addEventListener("click", event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button || state.actionLoading) return;
+
+        const action = button.dataset.action;
+        const id = button.dataset.id;
+
+        if (action === "approve") {
+          approveRegistration(id);
+        }
+
+        if (action === "reject") {
+          state.rejectingId = id;
+          $("rejectModal").classList.add("open");
+          $("rejectionReason").focus();
+        }
+      });
+
+      $("confirmReject").addEventListener("click", () => {
+        const reason = $("rejectionReason").value.trim();
+
+        if (!state.rejectingId) return;
+
+        if (reason.length < 5) {
+          showMessage("Please enter a rejection reason of at least 5 characters.");
+          $("rejectionReason").focus();
+          return;
+        }
+
+        rejectRegistration(state.rejectingId, reason);
+      });
+
+      $("cancelReject").addEventListener("click", () => {
+        $("rejectModal").classList.remove("open");
+        $("rejectionReason").value = "";
+        state.rejectingId = null;
+      });
+
+      $("rejectModal").addEventListener("click", event => {
+        if (event.target === $("rejectModal")) {
+          $("rejectModal").classList.remove("open");
+          state.rejectingId = null;
+        }
+      });
+
+      $("refreshButton").addEventListener("click", loadRegistrations);
+
+      $("statusFilter").addEventListener("change", event => {
+        state.status = event.target.value;
+        state.page = 1;
+        loadRegistrations();
+      });
+
+      $("searchInput").addEventListener("input", renderRows);
+
+      $("previousButton").addEventListener("click", () => {
+        if (state.page > 1) {
+          state.page--;
+          loadRegistrations();
+        }
+      });
+
+      $("nextButton").addEventListener("click", () => {
+        if (state.page < state.totalPages) {
+          state.page++;
+          loadRegistrations();
+        }
+      });
+
+      $("logoutButton").addEventListener("click", logout);
+
+      const sidebar = $("sidebar");
+      const menuButton = $("menuButton");
+      const overlay = $("overlay");
+
+      function closeSidebar() {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+
+      menuButton.addEventListener("click", () => {
+        const open = sidebar.classList.toggle("open");
+        overlay.classList.toggle("show", open);
+        menuButton.setAttribute("aria-expanded", String(open));
+      });
+
+      overlay.addEventListener("click", closeSidebar);
+
+      document.querySelectorAll(".sidebar .nav-link").forEach(link => {
+        link.addEventListener("click", closeSidebar);
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          closeSidebar();
+          $("rejectModal").classList.remove("open");
+        }
+      });
+
+      $("adminName").childNodes[0].textContent =
+        user.name || user.email || "Super Admin";
+
+      loadRegistrations();
+    })();
+  </script>
+</body>
+</html>
