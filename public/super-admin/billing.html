@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d19">
+  <title>Billing Management | PRIME CRM</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:#080d19;
+      --sidebar:#0d1423;
+      --panel:#111a2b;
+      --panel2:#162238;
+      --border:rgba(255,255,255,.09);
+      --gold:#d8b56d;
+      --gold-light:#f1d99f;
+      --text:#f5f6fa;
+      --muted:#8e9bb1;
+      --green:#37c98b;
+      --red:#f07171;
+      --blue:#70a9ff;
+      --orange:#e9ae64;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      min-height:100vh;
+      background:var(--bg);
+      color:var(--text);
+      font-family:"DM Sans",sans-serif;
+    }
+
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+
+    .layout { display:flex; min-height:100vh; }
+
+    .sidebar {
+      width:250px;
+      flex-shrink:0;
+      background:var(--sidebar);
+      border-right:1px solid var(--border);
+      padding:27px 17px;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .brand {
+      padding:0 12px 28px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .brand-name {
+      font-family:"Playfair Display",serif;
+      font-size:25px;
+      color:var(--gold-light);
+    }
+
+    .brand-sub {
+      color:var(--muted);
+      font-size:10px;
+      letter-spacing:2px;
+      margin-top:5px;
+    }
+
+    .nav-label {
+      color:#68758b;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:1.8px;
+      padding:25px 12px 10px;
+    }
+
+    .nav-link {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      color:#aab5c7;
+      text-decoration:none;
+      padding:12px;
+      border-radius:9px;
+      margin:3px 0;
+      font-size:13px;
+      transition:.2s;
+    }
+
+    .nav-link:hover,.nav-link.active {
+      background:rgba(216,181,109,.12);
+      color:var(--gold-light);
+    }
+
+    .nav-icon { width:20px;text-align:center; }
+
+    .sidebar-bottom { margin-top:auto;padding-top:20px; }
+
+    .logout {
+      width:100%;
+      border:1px solid var(--border);
+      color:#f08a8a;
+      background:transparent;
+      padding:12px;
+      border-radius:9px;
+      text-align:left;
+    }
+
+    .main { flex:1;min-width:0; }
+
+    .topbar {
+      height:76px;
+      padding:0 35px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom:1px solid var(--border);
+      background:rgba(13,20,35,.75);
+    }
+
+    .topbar-title { font-size:13px;color:var(--muted); }
+
+    .admin-pill {
+      border:1px solid rgba(216,181,109,.25);
+      color:var(--gold-light);
+      background:rgba(216,181,109,.08);
+      padding:8px 13px;
+      border-radius:30px;
+      font-size:11px;
+      font-weight:700;
+    }
+
+    .content {
+      max-width:1500px;
+      margin:auto;
+      padding:34px;
+    }
+
+    .page-heading {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:20px;
+      margin-bottom:27px;
+    }
+
+    h1 {
+      font-family:"Playfair Display",serif;
+      font-size:clamp(27px,4vw,36px);
+      margin:0 0 8px;
+      color:var(--gold-light);
+    }
+
+    .subtitle { color:var(--muted);font-size:13px; }
+
+    .heading-actions { display:flex;gap:9px;flex-wrap:wrap; }
+
+    .primary-btn {
+      background:linear-gradient(135deg,#f0d69a,#bd9650);
+      color:#172033;
+      border:0;
+      border-radius:8px;
+      padding:11px 16px;
+      font-weight:800;
+      font-size:12px;
+    }
+
+    .secondary-btn {
+      background:transparent;
+      color:var(--gold-light);
+      border:1px solid rgba(216,181,109,.3);
+      border-radius:8px;
+      padding:10px 14px;
+      font-weight:700;
+      font-size:12px;
+    }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:14px;
+      margin-bottom:26px;
+    }
+
+    .stat-card {
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:13px;
+      padding:19px;
+      min-width:0;
+    }
+
+    .stat-label {
+      color:var(--muted);
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.6px;
+    }
+
+    .stat-value {
+      font-size:27px;
+      font-weight:800;
+      margin-top:10px;
+      overflow-wrap:anywhere;
+    }
+
+    .gold { color:var(--gold-light); }
+    .green { color:var(--green); }
+    .red { color:var(--red); }
+    .blue { color:var(--blue); }
+
+    .notice {
+      display:none;
+      margin-bottom:18px;
+      padding:12px 15px;
+      border-radius:8px;
+      font-size:12px;
+      white-space:pre-line;
+    }
+
+    .notice.success {
+      display:block;
+      color:var(--green);
+      background:rgba(55,201,139,.1);
+      border:1px solid rgba(55,201,139,.2);
+    }
+
+    .notice.error {
+      display:block;
+      color:var(--red);
+      background:rgba(240,113,113,.1);
+      border:1px solid rgba(240,113,113,.2);
+    }
+
+    .panel {
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:13px;
+      overflow:hidden;
+    }
+
+    .panel-header {
+      padding:20px 21px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:15px;
+      border-bottom:1px solid var(--border);
+      flex-wrap:wrap;
+    }
+
+    .panel-title {
+      font-family:"Playfair Display",serif;
+      color:var(--gold-light);
+      font-size:20px;
+    }
+
+    .tabs { display:flex;gap:8px; }
+
+    .tab-btn {
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--muted);
+      border-radius:8px;
+      padding:9px 14px;
+      font-size:11px;
+      font-weight:800;
+    }
+
+    .tab-btn.active {
+      background:rgba(216,181,109,.12);
+      color:var(--gold-light);
+      border-color:rgba(216,181,109,.3);
+    }
+
+    .filters {
+      padding:15px 20px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      border-bottom:1px solid var(--border);
+    }
+
+    .filter-select {
+      background:#0b1322;
+      color:var(--text);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:10px 12px;
+      font-size:11px;
+      outline:none;
+      min-width:145px;
+    }
+
+    .table-wrap { overflow-x:auto; }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+      min-width:850px;
+    }
+
+    th {
+      padding:14px 16px;
+      color:#8492a9;
+      font-size:10px;
+      text-align:left;
+      letter-spacing:.7px;
+      font-weight:800;
+      white-space:nowrap;
+      background:rgba(255,255,255,.015);
+    }
+
+    td {
+      padding:15px 16px;
+      border-top:1px solid var(--border);
+      font-size:11px;
+      color:#c6d0df;
+      vertical-align:middle;
+    }
+
+    tbody tr:hover { background:rgba(255,255,255,.02); }
+
+    .primary-text {
+      color:var(--text);
+      font-weight:700;
+      font-size:12px;
+    }
+
+    .sub-text {
+      color:var(--muted);
+      font-size:10px;
+      margin-top:5px;
+    }
+
+    .status {
+      display:inline-flex;
+      padding:5px 9px;
+      border-radius:20px;
+      font-size:10px;
+      font-weight:800;
+      white-space:nowrap;
+      text-transform:capitalize;
+    }
+
+    .status.active,.status.paid {
+      color:var(--green);
+      background:rgba(55,201,139,.11);
+    }
+
+    .status.trialing {
+      color:var(--blue);
+      background:rgba(112,169,255,.11);
+    }
+
+    .status.pending,.status.past_due {
+      color:var(--orange);
+      background:rgba(233,174,100,.11);
+    }
+
+    .status.cancelled,.status.expired,.status.failed,.status.refunded {
+      color:var(--red);
+      background:rgba(240,113,113,.11);
+    }
+
+    .status.unknown {
+      color:var(--muted);
+      background:rgba(142,155,177,.1);
+    }
+
+    .action-select {
+      background:#0b1322;
+      color:var(--gold-light);
+      border:1px solid var(--border);
+      border-radius:7px;
+      padding:7px 8px;
+      font-size:10px;
+      max-width:145px;
+    }
+
+    .loading,.empty {
+      padding:55px 20px;
+      text-align:center;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .pagination {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:15px 20px;
+      border-top:1px solid var(--border);
+      color:var(--muted);
+      font-size:11px;
+    }
+
+    .page-actions { display:flex;gap:8px; }
+
+    .page-btn {
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--gold-light);
+      border-radius:7px;
+      padding:7px 11px;
+      font-size:11px;
+    }
+
+    .page-btn:disabled { opacity:.35;cursor:not-allowed; }
+
+    .modal-backdrop {
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.78);
+      z-index:10;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      overflow-y:auto;
+    }
+
+    .modal-backdrop.show { display:flex; }
+
+    .modal {
+      width:100%;
+      max-width:570px;
+      max-height:94vh;
+      overflow-y:auto;
+      padding:25px;
+      border-radius:13px;
+      background:#131e31;
+      border:1px solid var(--border);
+    }
+
+    .modal-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:22px;
+    }
+
+    .modal h2 {
+      color:var(--gold-light);
+      font-family:"Playfair Display",serif;
+      margin:0;
+      font-size:24px;
+    }
+
+    .close-btn {
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--muted);
+      border-radius:7px;
+      padding:6px 10px;
+    }
+
+    .form-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:15px;
+    }
+
+    .field { min-width:0; }
+    .field.full { grid-column:1/-1; }
+
+    .field label {
+      display:block;
+      color:#c5cede;
+      font-size:11px;
+      font-weight:700;
+      margin-bottom:7px;
+    }
+
+    .field input,.field select {
+      width:100%;
+      background:#0b1322;
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:11px 12px;
+      color:var(--text);
+      outline:none;
+      font-size:12px;
+    }
+
+    .field input:focus,.field select:focus { border-color:var(--gold); }
+
+    .form-error {
+      display:none;
+      color:var(--red);
+      background:rgba(240,113,113,.08);
+      border:1px solid rgba(240,113,113,.2);
+      padding:10px;
+      border-radius:7px;
+      font-size:11px;
+      margin-top:15px;
+      white-space:pre-line;
+    }
+
+    .modal-actions {
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      margin-top:22px;
+    }
+
+    .cancel-btn {
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--text);
+      border-radius:8px;
+      padding:10px 15px;
+    }
+
+    .save-btn {
+      background:linear-gradient(135deg,#f0d69a,#bd9650);
+      border:0;
+      color:#172033;
+      border-radius:8px;
+      padding:10px 18px;
+      font-weight:800;
+    }
+
+    .menu-toggle {
+      display:none;
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--gold-light);
+      padding:7px 10px;
+      border-radius:7px;
+    }
+
+    @media(max-width:1100px) {
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+
+    @media(max-width:950px) {
+      .sidebar { width:215px; }
+      .content { padding:25px 20px; }
+    }
+
+    @media(max-width:680px) {
+      .sidebar {
+        display:none;
+        position:fixed;
+        z-index:5;
+        inset:0 auto 0 0;
+        width:260px;
+        box-shadow:20px 0 60px rgba(0,0,0,.4);
+      }
+
+      .sidebar.open { display:flex; }
+      .topbar { padding:0 17px;height:65px; }
+      .menu-toggle { display:block; }
+      .content { padding:25px 14px; }
+      .page-heading { flex-direction:column; }
+      .stats { gap:10px; }
+      .stat-card { padding:15px; }
+      .stat-value { font-size:22px; }
+      .form-grid { grid-template-columns:1fr; }
+      .field.full { grid-column:auto; }
+      .modal { padding:19px; }
+      .panel-header { align-items:flex-start; }
+      .pagination { align-items:flex-start;flex-direction:column; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-name">PRIME CRM</div>
+      <div class="brand-sub">SUPER ADMIN PANEL</div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <a class="nav-link" href="/super-admin/index.html">
+      <span class="nav-icon">▦</span> Dashboard
+    </a>
+
+    <a class="nav-link" href="/super-admin/registrations.html">
+      <span class="nav-icon">▤</span> Registrations
+    </a>
+
+    <a class="nav-link" href="/super-admin/companies.html">
+      <span class="nav-icon">▣</span> Companies
+    </a>
+
+    <div class="nav-label">MANAGEMENT</div>
+
+    <a class="nav-link" href="/super-admin/users.html">
+      <span class="nav-icon">♙</span> Users
+    </a>
+
+    <a class="nav-link" href="/super-admin/plans.html">
+      <span class="nav-icon">◇</span> Plans
+    </a>
+
+    <a class="nav-link active" href="/super-admin/billing.html">
+      <span class="nav-icon">₹</span> Billing
+    </a>
+
+    <a class="nav-link" href="/super-admin/reports.html">
+      <span class="nav-icon">▥</span> Reports
+    </a>
+
+    <a class="nav-link" href="/super-admin/settings.html">
+      <span class="nav-icon">⚙</span> Settings
+    </a>
+
+    <div class="sidebar-bottom">
+      <button class="logout" id="logoutBtn">↪ &nbsp; Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:13px">
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >☰</button>
+        <div class="topbar-title">PRIME CRM / Super Admin / Billing</div>
+      </div>
+
+      <div class="admin-pill">SUPER ADMIN</div>
+    </header>
+
+    <section class="content">
+      <div class="page-heading">
+        <div>
+          <h1>Billing Management</h1>
+          <div class="subtitle">
+            Manage company subscriptions, payments and revenue records.
+          </div>
+        </div>
+
+        <div class="heading-actions">
+          <button class="secondary-btn" id="recordPaymentBtn">+ Record Payment</button>
+          <button class="primary-btn" id="newSubscriptionBtn">+ New Subscription</button>
+        </div>
+      </div>
+
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">TOTAL SUBSCRIPTIONS</div>
+          <div class="stat-value gold" id="totalSubscriptions">—</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">ACTIVE SUBSCRIPTIONS</div>
+          <div class="stat-value green" id="activeSubscriptions">—</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">PENDING PAYMENTS</div>
+          <div class="stat-value" style="color:var(--orange)" id="pendingPayments">—</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">TOTAL RECORDED REVENUE</div>
+          <div class="stat-value blue" id="totalRevenue">—</div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title" id="tableTitle">Company Subscriptions</div>
+
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="subscriptions">
+              Subscriptions
+            </button>
+            <button class="tab-btn" data-tab="payments">
+              Payments
+            </button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+            <option value="all">All Statuses</option>
+          </select>
+
+          <button class="secondary-btn" id="refreshBtn">↻ Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody">
+              <tr><td colspan="8" class="loading">Loading billing records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div id="pageInfo">Loading...</div>
+          <div class="page-actions">
+            <button class="page-btn" id="prevPage">Previous</button>
+            <button class="page-btn" id="nextPage">Next</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<!-- Create Subscription Modal -->
+<div class="modal-backdrop" id="subscriptionModal" role="dialog" aria-modal="true" aria-labelledby="subscriptionModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="subscriptionModalTitle">Create Subscription</h2>
+      <button class="close-btn" data-close="subscriptionModal" aria-label="Close">✕</button>
+    </div>
+
+    <form id="subscriptionForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="companySelect">Select Company *</label>
+          <select id="companySelect" required>
+            <option value="">Loading companies...</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="planSelect">Select Plan *</label>
+          <select id="planSelect" required>
+            <option value="">Loading plans...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="billingCycle">Billing Cycle *</label>
+          <select id="billingCycle" required>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="subscriptionAmount">Amount (₹)</label>
+          <input id="subscriptionAmount" type="number" min="0" max="100000000" step="0.01" placeholder="Auto from plan">
+        </div>
+
+        <div class="field">
+          <label for="subscriptionStart">Start Date</label>
+          <input id="subscriptionStart" type="date">
+        </div>
+
+        <div class="field">
+          <label for="subscriptionEnd">End Date</label>
+          <input id="subscriptionEnd" type="date">
+        </div>
+
+        <div class="field full">
+          <label for="subscriptionStatus">Subscription Status</label>
+          <select id="subscriptionStatus">
+            <option value="active">Active</option>
+            <option value="trialing">Trialing</option>
+            <option value="past_due">Past Due</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-error" id="subscriptionError" role="alert"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" data-close="subscriptionModal">Cancel</button>
+        <button type="submit" class="save-btn" id="createSubscriptionBtn">Create Subscription</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Record Payment Modal -->
+<div class="modal-backdrop" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="paymentModalTitle">Record Payment</h2>
+      <button class="close-btn" data-close="paymentModal" aria-label="Close">✕</button>
+    </div>
+
+    <form id="paymentForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="paymentSubscription">Select Subscription *</label>
+          <select id="paymentSubscription" required>
+            <option value="">Loading subscriptions...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="paymentAmount">Payment Amount (₹) *</label>
+          <input id="paymentAmount" type="number" min="0.01" max="100000000" step="0.01" required>
+        </div>
+
+        <div class="field">
+          <label for="paymentStatus">Payment Status *</label>
+          <select id="paymentStatus" required>
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+            <option value="refunded">Refunded</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="paymentMethod">Payment Method</label>
+          <select id="paymentMethod">
+            <option value="manual">Manual</option>
+            <option value="bank_transfer">Bank Transfer</option>
+            <option value="upi">UPI</option>
+            <option value="cash">Cash</option>
+            <option value="card">Card</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="transactionId">Transaction ID</label>
+          <input id="transactionId" type="text" maxlength="150" placeholder="Reference / UTR number">
+        </div>
+
+        <div class="field full">
+          <label for="paymentDescription">Description</label>
+          <input id="paymentDescription" type="text" maxlength="300" placeholder="Payment notes">
+        </div>
+      </div>
+
+      <div class="form-error" id="paymentError" role="alert"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" data-close="paymentModal">Cancel</button>
+        <button type="submit" class="save-btn" id="savePaymentBtn">Save Payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const API = "/api/super-admin/billing";
+  const TOKEN = sessionStorage.getItem("prime_crm_token");
+
+  const state = {
+    tab: "subscriptions",
+    status: "all",
+    page: 1,
+    limit: 20,
+    totalPages: 1,
+    subscriptions: [],
+    companies: [],
+    plans: [],
+    loading: false,
+    saving: false
+  };
+
+  const $ = id => document.getElementById(id);
+
+  const tableHead = $("tableHead");
+  const tableBody = $("tableBody");
+  const notice = $("notice");
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function logout() {
+    sessionStorage.removeItem("prime_crm_token");
+    sessionStorage.removeItem("prime_crm_user");
+    window.location.replace("/login.html");
+  }
+
+  function showNotice(message, type = "success") {
+    notice.textContent = message;
+    notice.className = "notice " + type;
+
+    clearTimeout(showNotice.timer);
+
+    showNotice.timer = setTimeout(() => {
+      notice.className = "notice";
+      notice.textContent = "";
+    }, 5000);
+  }
+
+  async function apiRequest(url, options = {}) {
+    if (!TOKEN) {
+      logout();
+      throw new Error("Please login again.");
+    }
+
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        Authorization: "Bearer " + TOKEN,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+
+    let result;
+
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error("Invalid server response.");
+    }
+
+    if (response.status === 401) {
+      logout();
+      throw new Error("Session expired. Please login again.");
+    }
+
+    if (!response.ok || result.success !== true) {
+      throw new Error(result.message || "Request failed.");
+    }
+
+    return result.data;
+  }
+
+  function formatCurrency(value) {
+    return "₹" + new Intl.NumberFormat("en-IN", {
+      maximumFractionDigits: 2
+    }).format(Number(value || 0));
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  function formatDateTime(value) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function setSummary(summary = {}) {
+    $("totalSubscriptions").textContent =
+      Number(summary.totalSubscriptions || 0).toLocaleString("en-IN");
+
+    $("activeSubscriptions").textContent =
+      Number(summary.activeSubscriptions || 0).toLocaleString("en-IN");
+
+    $("pendingPayments").textContent =
+      Number(summary.pendingPayments || 0).toLocaleString("en-IN");
+
+    $("totalRevenue").textContent =
+      formatCurrency(summary.totalRevenue || 0);
+  }
+
+  function setStatusOptions() {
+    const options = state.tab === "subscriptions"
+      ? [
+          ["all", "All Statuses"],
+          ["active", "Active"],
+          ["trialing", "Trialing"],
+          ["past_due", "Past Due"],
+          ["cancelled", "Cancelled"],
+          ["expired", "Expired"]
+        ]
+      : [
+          ["all", "All Statuses"],
+          ["paid", "Paid"],
+          ["pending", "Pending"],
+          ["failed", "Failed"],
+          ["refunded", "Refunded"]
+        ];
+
+    $("statusFilter").innerHTML = options.map(([value, label]) => `
+      <option value="${value}">${label}</option>
+    `).join("");
+
+    $("statusFilter").value = state.status;
+  }
+
+  function renderSubscriptions(items) {
+    tableHead.innerHTML = `
+      <tr>
+        <th>COMPANY</th>
+        <th>PLAN</th>
+        <th>AMOUNT</th>
+        <th>CYCLE</th>
+        <th>START DATE</th>
+        <th>END DATE</th>
+        <th>STATUS</th>
+        <th>UPDATE STATUS</th>
+      </tr>
+    `;
+
+    if (!items.length) {
+      tableBody.innerHTML = `
+        <tr><td colspan="8" class="empty">No subscription records found.</td></tr>
+      `;
+      return;
+    }
+
+    tableBody.innerHTML = items.map(item => `
+      <tr>
+        <td>
+          <div class="primary-text">${escapeHTML(item.companyName)}</div>
+          <div class="sub-text">${escapeHTML(item.companyId || "")}</div>
+        </td>
+
+        <td>
+          <div class="primary-text">${escapeHTML(item.planName)}</div>
+          <div class="sub-text">${escapeHTML(item.planCode || "")}</div>
+        </td>
+
+        <td class="primary-text">${formatCurrency(item.amount)}</td>
+
+        <td>${escapeHTML(item.billingCycle || "monthly")}</td>
+
+        <td>${formatDate(item.startAt)}</td>
+
+        <td>${formatDate(item.endAt)}</td>
+
+        <td>
+          <span class="status ${escapeHTML(item.status || "unknown")}">
+            ${escapeHTML(item.status || "unknown").replace("_", " ")}
+          </span>
+        </td>
+
+        <td>
+          <select
+            class="action-select"
+            data-subscription-id="${escapeHTML(item.id)}"
+            data-current-status="${escapeHTML(item.status)}"
+            aria-label="Change subscription status"
+          >
+            <option value="">Change status</option>
+            <option value="active">Active</option>
+            <option value="trialing">Trialing</option>
+            <option value="past_due">Past Due</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="expired">Expired</option>
+          </select>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function renderPayments(items) {
+    tableHead.innerHTML = `
+      <tr>
+        <th>COMPANY</th>
+        <th>PAYMENT ID</th>
+        <th>AMOUNT</th>
+        <th>METHOD</th>
+        <th>TRANSACTION ID</th>
+        <th>DATE</th>
+        <th>STATUS</th>
+      </tr>
+    `;
+
+    if (!items.length) {
+      tableBody.innerHTML = `
+        <tr><td colspan="7" class="empty">No payment records found.</td></tr>
+      `;
+      return;
+    }
+
+    tableBody.innerHTML = items.map(item => `
+      <tr>
+        <td>
+          <div class="primary-text">${escapeHTML(item.companyName)}</div>
+          <div class="sub-text">${escapeHTML(item.companyId || "")}</div>
+        </td>
+
+        <td>
+          <div class="primary-text">${escapeHTML(item.id)}</div>
+          <div class="sub-text">Subscription: ${escapeHTML(item.subscriptionId || "—")}</div>
+        </td>
+
+        <td class="primary-text">${formatCurrency(item.amount)}</td>
+
+        <td>${escapeHTML(item.paymentMethod || "manual")}</td>
+
+        <td>${escapeHTML(item.transactionId || "—")}</td>
+
+        <td>${formatDateTime(item.paidAt || item.createdAt)}</td>
+
+        <td>
+          <span class="status ${escapeHTML(item.status || "unknown")}">
+            ${escapeHTML(item.status || "unknown")}
+          </span>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function updatePagination(pagination = {}) {
+    state.page = Number(pagination.page || 1);
+    state.totalPages = Math.max(1, Number(pagination.totalPages || 1));
+
+    const total = Number(pagination.total || 0);
+
+    $("pageInfo").textContent =
+      `Page ${state.page} of ${state.totalPages} · ${total.toLocaleString("en-IN")} records`;
+
+    $("prevPage").disabled = state.page <= 1;
+    $("nextPage").disabled = state.page >= state.totalPages;
+  }
+
+  async function loadRecords() {
+    if (state.loading) return;
+
+    state.loading = true;
+
+    tableBody.innerHTML = `
+      <tr><td colspan="8" class="loading">Loading billing records...</td></tr>
+    `;
+
+    try {
+      const params = new URLSearchParams({
+        tab: state.tab,
+        status: state.status,
+        page: String(state.page),
+        limit: String(state.limit)
+      });
+
+      const data = await apiRequest(`${API}?${params.toString()}`);
+
+      setSummary(data.summary);
+
+      if (state.tab === "payments") {
+        renderPayments(data.payments || []);
+      } else {
+        state.subscriptions = data.subscriptions || [];
+        renderSubscriptions(state.subscriptions);
+      }
+
+      updatePagination(data.pagination || {});
+
+    } catch (error) {
+      tableBody.innerHTML = `
+        <tr><td colspan="8" class="empty">${escapeHTML(error.message)}</td></tr>
+      `;
+
+      showNotice(error.message, "error");
+
+    } finally {
+      state.loading = false;
+    }
+  }
+
+  async function loadCompanies() {
+    const data = await apiRequest("/api/super-admin/companies?limit=100");
+
+    state.companies = data.companies || [];
+
+    $("companySelect").innerHTML = `
+      <option value="">Select company</option>
+      ${state.companies.map(company => `
+        <option value="${escapeHTML(company.id)}">
+          ${escapeHTML(company.name || company.companyName || "Company")}
+          ${company.status ? ` (${escapeHTML(company.status)})` : ""}
+        </option>
+      `).join("")}
+    `;
+  }
+
+  async function loadPlans() {
+    const data = await apiRequest("/api/super-admin/plans?status=active");
+
+    state.plans = data.plans || [];
+
+    $("planSelect").innerHTML = `
+      <option value="">Select plan</option>
+      ${state.plans.map(plan => `
+        <option
+          value="${escapeHTML(plan.id)}"
+          data-monthly="${Number(plan.monthlyPrice || 0)}"
+          data-yearly="${Number(plan.yearlyPrice || 0)}"
+        >
+          ${escapeHTML(plan.name)} — ₹${Number(plan.monthlyPrice || 0).toLocaleString("en-IN")}/month
+        </option>
+      `).join("")}
+    `;
+  }
+
+  async function loadSubscriptionOptions() {
+    const data = await apiRequest(
+      `${API}?tab=subscriptions&status=all&page=1&limit=100`
+    );
+
+    state.subscriptions = data.subscriptions || [];
+
+    $("paymentSubscription").innerHTML = `
+      <option value="">Select subscription</option>
+      ${state.subscriptions.map(item => `
+        <option
+          value="${escapeHTML(item.id)}"
+          data-amount="${Number(item.amount || 0)}"
+        >
+          ${escapeHTML(item.companyName)} — ${escapeHTML(item.planName)}
+          (${escapeHTML(item.status)})
+        </option>
+      `).join("")}
+    `;
+  }
+
+  function openModal(id) {
+    $(id).classList.add("show");
+  }
+
+  function closeModal(id) {
+    if (state.saving) return;
+
+    $(id).classList.remove("show");
+  }
+
+  async function openSubscriptionModal() {
+    $("subscriptionForm").reset();
+    $("subscriptionError").style.display = "none";
+    $("subscriptionAmount").value = "";
+    $("subscriptionStart").value = "";
+    $("subscriptionEnd").value = "";
+    $("subscriptionStatus").value = "active";
+
+    openModal("subscriptionModal");
+
+    try {
+      await Promise.all([
+        loadCompanies(),
+        loadPlans()
+      ]);
+    } catch (error) {
+      $("subscriptionError").textContent = error.message;
+      $("subscriptionError").style.display = "block";
+    }
+  }
+
+  async function openPaymentModal() {
+    $("paymentForm").reset();
+    $("paymentError").style.display = "none";
+    $("paymentStatus").value = "paid";
+
+    openModal("paymentModal");
+
+    try {
+      await loadSubscriptionOptions();
+    } catch (error) {
+      $("paymentError").textContent = error.message;
+      $("paymentError").style.display = "block";
+    }
+  }
+
+  function dateInputValue(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
+  function getDateAsISO(value) {
+    if (!value) return undefined;
+
+    const date = new Date(value + "T12:00:00");
+
+    if (Number.isNaN(date.getTime())) return undefined;
+
+    return date.toISOString();
+  }
+
+  $("planSelect").addEventListener("change", updatePlanAmount);
+  $("billingCycle").addEventListener("change", updatePlanAmount);
+
+  function updatePlanAmount() {
+    const selected = $("planSelect").selectedOptions[0];
+
+    if (!selected || !selected.value) return;
+
+    const key = $("billingCycle").value === "yearly"
+      ? "yearly"
+      : "monthly";
+
+    const amount = selected.dataset[key];
+
+    $("subscriptionAmount").value = amount || "";
+  }
+
+  $("paymentSubscription").addEventListener("change", () => {
+    const selected = $("paymentSubscription").selectedOptions[0];
+
+    if (selected?.value) {
+      $("paymentAmount").value = selected.dataset.amount || "";
+    }
+  });
+
+  $("subscriptionForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (state.saving) return;
+
+    const companyId = $("companySelect").value;
+    const planId = $("planSelect").value;
+    const billingCycle = $("billingCycle").value;
+
+    if (!companyId || !planId) {
+      $("subscriptionError").textContent =
+        "Please select a company and a plan.";
+      $("subscriptionError").style.display = "block";
+      return;
+    }
+
+    const amountText = $("subscriptionAmount").value.trim();
+
+    const body = {
+      action: "create_subscription",
+      companyId,
+      planId,
+      billingCycle,
+      status: $("subscriptionStatus").value
+    };
+
+    if (amountText !== "") {
+      body.amount = Number(amountText);
+    }
+
+    const startAt = getDateAsISO($("subscriptionStart").value);
+    const endAt = getDateAsISO($("subscriptionEnd").value);
+
+    if (startAt) body.startAt = startAt;
+    if (endAt) body.endAt = endAt;
+
+    state.saving = true;
+    $("createSubscriptionBtn").disabled = true;
+    $("createSubscriptionBtn").textContent = "Creating...";
+
+    try {
+      await apiRequest(API, {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+
+      $("subscriptionModal").classList.remove("show");
+
+      showNotice("Subscription created successfully.", "success");
+
+      state.tab = "subscriptions";
+      state.status = "all";
+      state.page = 1;
+
+      setActiveTab();
+      setStatusOptions();
+
+      await loadRecords();
+
+    } catch (error) {
+      $("subscriptionError").textContent = error.message;
+      $("subscriptionError").style.display = "block";
+
+    } finally {
+      state.saving = false;
+      $("createSubscriptionBtn").disabled = false;
+      $("createSubscriptionBtn").textContent = "Create Subscription";
+    }
+  });
+
+  $("paymentForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (state.saving) return;
+
+    const subscriptionId = $("paymentSubscription").value;
+    const amount = Number($("paymentAmount").value);
+
+    if (!subscriptionId || !Number.isFinite(amount) || amount <= 0) {
+      $("paymentError").textContent =
+        "Select a subscription and enter a valid payment amount.";
+      $("paymentError").style.display = "block";
+      return;
+    }
+
+    const body = {
+      action: "record_payment",
+      subscriptionId,
+      amount,
+      status: $("paymentStatus").value,
+      paymentMethod: $("paymentMethod").value,
+      transactionId: $("transactionId").value.trim(),
+      description: $("paymentDescription").value.trim()
+    };
+
+    state.saving = true;
+    $("savePaymentBtn").disabled = true;
+    $("savePaymentBtn").textContent = "Saving...";
+
+    try {
+      await apiRequest(API, {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+
+      $("paymentModal").classList.remove("show");
+
+      showNotice("Payment record saved successfully.", "success");
+
+      state.tab = "payments";
+      state.status = "all";
+      state.page = 1;
+
+      setActiveTab();
+      setStatusOptions();
+
+      await loadRecords();
+
+    } catch (error) {
+      $("paymentError").textContent = error.message;
+      $("paymentError").style.display = "block";
+
+    } finally {
+      state.saving = false;
+      $("savePaymentBtn").disabled = false;
+      $("savePaymentBtn").textContent = "Save Payment";
+    }
+  });
+
+  async function changeSubscriptionStatus(subscriptionId, status, selectElement) {
+    if (!subscriptionId || !status) return;
+
+    if (state.saving) return;
+
+    const confirmed = window.confirm(
+      `Change this subscription status to "${status.replace("_", " ")}"?`
+    );
+
+    if (!confirmed) {
+      selectElement.value = "";
+      return;
+    }
+
+    state.saving = true;
+    selectElement.disabled = true;
+
+    try {
+      await apiRequest(API, {
+        method: "PATCH",
+        body: JSON.stringify({
+          subscriptionId,
+          status
+        })
+      });
+
+      showNotice("Subscription status updated.", "success");
+
+      await loadRecords();
+
+    } catch (error) {
+      showNotice(error.message, "error");
+      selectElement.value = "";
+
+    } finally {
+      state.saving = false;
+      selectElement.disabled = false;
+    }
+  }
+
+  tableBody.addEventListener("change", event => {
+    const select = event.target.closest("[data-subscription-id]");
+
+    if (!select) return;
+
+    changeSubscriptionStatus(
+      select.dataset.subscriptionId,
+      select.value,
+      select
+    );
+  });
+
+  function setActiveTab() {
+    document.querySelectorAll("[data-tab]").forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.tab === state.tab
+      );
+    });
+
+    $("tableTitle").textContent = state.tab === "payments"
+      ? "Payment History"
+      : "Company Subscriptions";
+
+    $("recordPaymentBtn").style.display =
+      state.tab === "payments" ? "none" : "";
+
+    $("newSubscriptionBtn").style.display =
+      state.tab === "subscriptions" ? "" : "none";
+  }
+
+  document.querySelectorAll("[data-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (state.loading) return;
+
+      state.tab = button.dataset.tab;
+      state.status = "all";
+      state.page = 1;
+
+      setActiveTab();
+      setStatusOptions();
+      loadRecords();
+    });
+  });
+
+  $("statusFilter").addEventListener("change", event => {
+    state.status = event.target.value;
+    state.page = 1;
+    loadRecords();
+  });
+
+  $("refreshBtn").addEventListener("click", () => {
+    loadRecords();
+  });
+
+  $("prevPage").addEventListener("click", () => {
+    if (state.page > 1 && !state.loading) {
+      state.page--;
+      loadRecords();
+    }
+  });
+
+  $("nextPage").addEventListener("click", () => {
+    if (state.page < state.totalPages && !state.loading) {
+      state.page++;
+      loadRecords();
+    }
+  });
+
+  $("newSubscriptionBtn").addEventListener(
+    "click",
+    openSubscriptionModal
+  );
+
+  $("recordPaymentBtn").addEventListener(
+    "click",
+    openPaymentModal
+  );
+
+  document.querySelectorAll("[data-close]").forEach(button => {
+    button.addEventListener("click", () => {
+      closeModal(button.dataset.close);
+    });
+  });
+
+  document.querySelectorAll(".modal-backdrop").forEach(modal => {
+    modal.addEventListener("click", event => {
+      if (event.target === modal) {
+        closeModal(modal.id);
+      }
+    });
+  });
+
+  $("logoutBtn").addEventListener("click", logout);
+
+  $("menuToggle").addEventListener("click", () => {
+    const open = $("sidebar").classList.toggle("open");
+
+    $("menuToggle").setAttribute(
+      "aria-expanded",
+      String(open)
+    );
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeModal("subscriptionModal");
+      closeModal("paymentModal");
+
+      $("sidebar").classList.remove("open");
+      $("menuToggle").setAttribute("aria-expanded", "false");
+    }
+  });
+
+  if (!TOKEN) {
+    logout();
+    return;
+  }
+
+  setActiveTab();
+  setStatusOptions();
+  loadRecords();
+})();
+</script>
+</body>
+</html>
