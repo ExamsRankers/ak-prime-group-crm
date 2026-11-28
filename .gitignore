@@ -1,0 +1,32 @@
+# Environment secrets
+.env
+.env.local
+.env.production
+.env.development
+
+# Dependencies
+node_modules/
+
+# Vercel
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Android build files
+android/**/build/
+android/.gradle/
+android/local.properties
+
+# Temporary files
+tmp/
+temp/
