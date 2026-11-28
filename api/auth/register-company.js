@@ -4,27 +4,30 @@ import { companySchema, validateData } from "../../lib/validation.js";
 
 const COLLECTION = "company_registrations";
 
+let indexesPromise;
+
 async function ensureIndexes(db) {
-  if (!globalThis.__primeRegistrationIndexes) {
-    globalThis.__primeRegistrationIndexes = db
-      .collection(COLLECTION)
-      .createIndex(
+  if (!indexesPromise) {
+    indexesPromise = Promise.all([
+      db.collection(COLLECTION).createIndex(
         { email: 1 },
-        { unique: true, name: "unique_registration_email" }
+        { unique: true, name: "registration_email_unique" }
+      ),
+      db.collection(COLLECTION).createIndex(
+        { subdomain: 1 },
+        { unique: true, name: "registration_subdomain_unique" }
+      ),
+      db.collection(COLLECTION).createIndex(
+        { registrationId: 1 },
+        { unique: true, name: "registration_id_unique" }
       )
-      .then(() =>
-        db.collection(COLLECTION).createIndex(
-          { subdomain: 1 },
-          { unique: true, name: "unique_registration_subdomain" }
-        )
-      )
-      .catch((error) => {
-        globalThis.__primeRegistrationIndexes = null;
-        throw error;
-      });
+    ]).catch((error) => {
+      indexesPromise = null;
+      throw error;
+    });
   }
 
-  await globalThis.__primeRegistrationIndexes;
+  await indexesPromise;
 }
 
 export default async function handler(req, res) {
@@ -32,6 +35,7 @@ export default async function handler(req, res) {
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
+
     return res.status(405).json({
       success: false,
       message: "Method not allowed"
@@ -49,85 +53,113 @@ export default async function handler(req, res) {
     if (!validation.success) {
       return res.status(400).json({
         success: false,
-        message: "Please correct the registration details.",
+        message: "Please check the registration details.",
         errors: validation.errors
       });
     }
 
-    const {
-      companyName,
-      ownerName,
-      email,
-      phone,
-      subdomain
-    } = validation.data;
-
+    const data = validation.data;
     const db = await connectDB();
 
     await ensureIndexes(db);
 
-    // Prevent registration with an existing company ID.
-    const existingCompany = await db.collection("companies").findOne({
-      subdomain
+    const registrations = db.collection(COLLECTION);
+    const companies = db.collection("companies");
+    const users = db.collection("users");
+
+    // Check whether the subdomain is already assigned.
+    const existingCompany = await companies.findOne({
+      subdomain: data.subdomain
     });
 
     if (existingCompany) {
       return res.status(409).json({
         success: false,
-        message: "This company ID is already in use. Please choose another."
+        message: "This company subdomain is already in use."
       });
     }
 
-    // Prevent registration with an email already assigned to a user.
-    const existingUser = await db.collection("users").findOne({
-      email
+    // Check whether the email already belongs to an account.
+    const existingUser = await users.findOne({
+      email: data.email
     });
 
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "An account with this email already exists. Please sign in."
+        message: "An account with this email already exists."
       });
     }
 
-    const registrationId = randomUUID();
+    // Avoid creating a second pending registration.
+    const existingRegistration = await registrations.findOne({
+      $or: [
+        { email: data.email },
+        { subdomain: data.subdomain }
+      ]
+    });
+
+    if (existingRegistration) {
+      const sameEmail =
+        existingRegistration.email === data.email;
+
+      return res.status(409).json({
+        success: false,
+        message: sameEmail
+          ? "A registration already exists for this email. Please continue email verification."
+          : "This company subdomain is already reserved."
+      });
+    }
+
     const now = new Date();
 
     const registration = {
-      registrationId,
-      companyName,
-      ownerName,
-      email,
-      phone,
-      subdomain,
+      registrationId: randomUUID(),
+      companyName: data.companyName,
+      ownerName: data.ownerName,
+      email: data.email,
+      phone: data.phone,
+      subdomain: data.subdomain,
+
       status: "pending_review",
+      emailVerified: false,
+      emailVerifiedAt: null,
+
       source: "website",
       createdAt: now,
       updatedAt: now
     };
 
-    await db.collection(COLLECTION).insertOne(registration);
+    await registrations.insertOne(registration);
 
     return res.status(201).json({
       success: true,
-      message: "Company registration request submitted successfully. Your request is pending review.",
+      message: "Company registration submitted. Please verify your email.",
       data: {
-        registrationId,
-        status: "pending_review",
-        message: "Your registration request has been received. Account access will be available after verification and approval."
+        registrationId: registration.registrationId,
+        email: registration.email,
+        emailVerified: false,
+        registrationStatus: registration.status,
+        nextStep: "send_otp"
       }
     });
 
   } catch (error) {
-    // MongoDB duplicate-key protection for concurrent requests.
-    if (error?.code === 11000) {
-      return res.status(409).json({
+    if (error instanceof SyntaxError) {
+      return res.status(400).json({
         success: false,
-        message: "This email or company ID is already registered."
+        message: "Invalid request format."
       });
     }
 
-    console.error("Company registration error:", error);
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "This email or company subdomain is already registered."
+      });
+    }
+
+    console.error("Company registration API error:", error);
 
     return res.status(500).json({
       success: false,
