@@ -4,132 +4,93 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d19">
-
+  <meta name="description" content="Register your company with PRIME CRM.">
   <title>Company Registration | PRIME CRM</title>
-  <meta name="description" content="Register your company on PRIME CRM and manage your business with one powerful CRM platform.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/main.css">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
+    .register-page {
       min-height: 100vh;
-      margin: 0;
-      padding: 35px 18px;
+      padding: 45px 20px;
       display: flex;
       align-items: center;
       justify-content: center;
       background:
-        radial-gradient(circle at 12% 10%, rgba(214,173,85,.13), transparent 30%),
-        radial-gradient(circle at 90% 90%, rgba(36,75,120,.16), transparent 35%),
+        radial-gradient(circle at 15% 15%, rgba(214,173,85,.10), transparent 30%),
         #080d19;
-      color: #fff;
-      font-family: "DM Sans", sans-serif;
-    }
-
-    .register-wrapper {
-      width: 100%;
-      max-width: 570px;
-    }
-
-    .brand {
-      text-align: center;
-      margin-bottom: 25px;
-    }
-
-    .brand-icon {
-      width: 55px;
-      height: 55px;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 12px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #f2d58d, #b88935);
-      color: #080d19;
-      font-size: 28px;
-      font-weight: 900;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 26px;
-      letter-spacing: 2px;
-    }
-
-    .brand h1 span {
-      color: #d6ad55;
-    }
-
-    .brand p {
-      margin: 7px 0 0;
-      color: #9ba7ba;
-      font-size: 13px;
+      font-family: "Plus Jakarta Sans", sans-serif;
     }
 
     .register-card {
-      padding: 34px;
-      border: 1px solid rgba(214,173,85,.2);
+      width: 100%;
+      max-width: 560px;
+      padding: 38px;
+      border: 1px solid rgba(214,173,85,.25);
       border-radius: 20px;
       background: #10192b;
-      box-shadow: 0 25px 70px rgba(0,0,0,.35);
+      box-shadow: 0 25px 80px rgba(0,0,0,.35);
+    }
+
+    .register-brand {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .register-brand h1 {
+      color: #f2d58d;
+      font-size: 27px;
+      margin: 0 0 8px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .register-brand p {
+      color: #aab3c3;
+      font-size: 13px;
+      margin: 0;
     }
 
     .register-heading {
+      color: #fff;
+      font-size: 23px;
+      margin: 0 0 8px;
+    }
+
+    .register-description {
+      color: #aab3c3;
+      font-size: 13px;
+      line-height: 1.7;
       margin-bottom: 25px;
     }
 
-    .register-heading h2 {
-      margin: 0 0 8px;
-      font-size: 25px;
-    }
-
-    .register-heading p {
-      margin: 0;
-      color: #9ba7ba;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    .section-label {
-      margin: 25px 0 15px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #29364b;
-      color: #e5c477;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: .7px;
-      text-transform: uppercase;
-    }
-
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 17px;
     }
 
     .form-group label {
       display: block;
-      margin-bottom: 8px;
-      color: #e5e9f0;
+      color: #e7eaf0;
       font-size: 13px;
       font-weight: 600;
+      margin-bottom: 8px;
     }
 
     .form-group input {
       width: 100%;
-      padding: 14px 15px;
-      border: 1px solid #29364b;
-      border-radius: 10px;
+      box-sizing: border-box;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid #344158;
+      border-radius: 9px;
       outline: none;
       background: #080d19;
       color: #fff;
       font: inherit;
       font-size: 14px;
-      transition: border .2s, box-shadow .2s;
     }
 
     .form-group input:focus {
@@ -138,84 +99,47 @@
     }
 
     .form-group input::placeholder {
-      color: #657187;
+      color: #778297;
     }
 
-    .field-help {
+    .subdomain-hint {
       display: block;
-      margin-top: 7px;
-      color: #8996aa;
+      color: #9aa5b8;
       font-size: 11px;
-      line-height: 1.5;
+      margin-top: 7px;
     }
 
-    .subdomain-wrap {
+    .terms-row {
       display: flex;
-      align-items: stretch;
-      overflow: hidden;
-      border: 1px solid #29364b;
-      border-radius: 10px;
-      background: #080d19;
-    }
-
-    .subdomain-wrap:focus-within {
-      border-color: #d6ad55;
-      box-shadow: 0 0 0 3px rgba(214,173,85,.12);
-    }
-
-    .subdomain-wrap input {
-      min-width: 0;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none !important;
-    }
-
-    .subdomain-suffix {
-      display: flex;
-      align-items: center;
-      padding: 0 12px;
-      background: #182338;
-      color: #d6ad55;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .terms {
-      display: flex;
-      align-items: flex-start;
       gap: 10px;
-      margin: 22px 0;
-      color: #aab5c6;
+      align-items: flex-start;
+      color: #aab3c3;
       font-size: 12px;
       line-height: 1.6;
+      margin: 20px 0;
     }
 
-    .terms input {
+    .terms-row input {
       margin-top: 3px;
       accent-color: #d6ad55;
     }
 
-    .terms a,
-    .login-link a {
-      color: #e5c477;
-      text-decoration: none;
-    }
-
     .register-button {
       width: 100%;
-      padding: 15px;
+      min-height: 49px;
       border: 0;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #f2d58d, #c2933e);
-      color: #080d19;
-      font-size: 15px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f2d58d, #bd9140);
+      color: #10192b;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform .2s, opacity .2s;
+      transition: .2s;
     }
 
     .register-button:hover {
-      transform: translateY(-2px);
+      filter: brightness(1.08);
+      transform: translateY(-1px);
     }
 
     .register-button:disabled {
@@ -224,52 +148,133 @@
       transform: none;
     }
 
-    .message {
+    .status-message {
       display: none;
-      padding: 13px;
-      margin-bottom: 18px;
-      border-radius: 9px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 17px 0;
       font-size: 13px;
       line-height: 1.6;
-      overflow-wrap: anywhere;
     }
 
-    .message.error {
+    .status-message.error {
       display: block;
-      color: #ff9da5;
-      background: rgba(220,53,69,.12);
-      border: 1px solid rgba(220,53,69,.3);
+      color: #ffb5b5;
+      background: rgba(220,50,50,.12);
+      border: 1px solid rgba(220,50,50,.25);
     }
 
-    .message.success {
+    .status-message.success {
       display: block;
-      color: #8de0a2;
-      background: rgba(40,167,69,.12);
-      border: 1px solid rgba(40,167,69,.3);
+      color: #a7edc0;
+      background: rgba(35,170,90,.12);
+      border: 1px solid rgba(35,170,90,.25);
     }
 
     .login-link {
-      margin-top: 23px;
       text-align: center;
-      color: #9ba7ba;
+      color: #aab3c3;
       font-size: 13px;
+      margin-top: 23px;
     }
 
-    .back-home {
-      display: block;
-      margin-top: 22px;
-      text-align: center;
-      color: #aab5c6;
-      font-size: 13px;
+    .login-link a {
+      color: #f2d58d;
+      font-weight: 700;
       text-decoration: none;
     }
 
-    .back-home:hover {
-      color: #e5c477;
+    .otp-email {
+      color: #f2d58d;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .otp-inputs {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      margin: 25px 0;
+    }
+
+    .otp-inputs input {
+      width: 48px;
+      height: 56px;
+      box-sizing: border-box;
+      border: 1px solid #344158;
+      border-radius: 9px;
+      background: #080d19;
+      color: #f2d58d;
+      font-size: 23px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .otp-inputs input:focus {
+      border-color: #d6ad55;
+      box-shadow: 0 0 0 3px rgba(214,173,85,.12);
+    }
+
+    .otp-help {
+      color: #9aa5b8;
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    .resend-row {
+      text-align: center;
+      color: #aab3c3;
+      font-size: 12px;
+      margin: 18px 0;
+    }
+
+    .resend-button {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: #f2d58d;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .resend-button:disabled {
+      color: #778297;
+      cursor: not-allowed;
+    }
+
+    .back-button {
+      display: block;
+      margin: 18px auto 0;
+      border: 0;
+      background: transparent;
+      color: #aab3c3;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .success-icon {
+      width: 65px;
+      height: 65px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: rgba(35,170,90,.15);
+      color: #7be0a3;
+      font-size: 32px;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     @media (max-width: 520px) {
-      body {
+      .register-page {
         padding: 20px 12px;
       }
 
@@ -277,145 +282,122 @@
         padding: 25px 19px;
       }
 
-      .register-heading h2 {
-        font-size: 22px;
+      .otp-inputs {
+        gap: 6px;
       }
 
-      .subdomain-suffix {
-        padding: 0 8px;
-        font-size: 10px;
+      .otp-inputs input {
+        width: 42px;
+        height: 51px;
       }
     }
   </style>
 </head>
 
 <body>
-  <main class="register-wrapper">
 
-    <header class="brand">
-      <div class="brand-icon">P</div>
-      <h1>PRIME <span>CRM</span></h1>
+<main class="register-page">
+  <section class="register-card">
+
+    <div class="register-brand">
+      <h1>PRIME CRM</h1>
       <p>Apni Company, Apna System, Apni Speed</p>
-    </header>
+    </div>
 
-    <section class="register-card">
+    <!-- Registration Form -->
+    <section id="registrationSection">
 
-      <div class="register-heading">
-        <h2>Create Your Company Account</h2>
-        <p>Register your business and get started with PRIME CRM.</p>
-      </div>
+      <h2 class="register-heading">Register Your Company</h2>
 
-      <div
-        id="registerMessage"
-        class="message"
-        role="alert"
-        aria-live="polite"
-      ></div>
+      <p class="register-description">
+        Create your company registration request to get started with PRIME CRM.
+      </p>
 
-      <form id="registerForm">
+      <div id="registrationMessage"
+           class="status-message"
+           role="alert"
+           aria-live="polite"></div>
 
-        <div class="section-label">Company Information</div>
+      <form id="registrationForm">
 
         <div class="form-group">
-          <label for="companyName">Company / Business Name *</label>
+          <label for="companyName">Company Name</label>
           <input
             type="text"
             id="companyName"
             name="companyName"
-            placeholder="e.g. AK PRIME GROUP"
+            placeholder="Enter company name"
             minlength="2"
             maxlength="100"
             autocomplete="organization"
-            required
-          >
+            required>
         </div>
 
         <div class="form-group">
-          <label for="subdomain">Choose Your Company ID *</label>
-
-          <div class="subdomain-wrap">
-            <input
-              type="text"
-              id="subdomain"
-              name="subdomain"
-              placeholder="ak-prime-group"
-              minlength="3"
-              maxlength="30"
-              pattern="[a-z0-9]+([a-z0-9-]*[a-z0-9])?"
-              autocomplete="off"
-              required
-            >
-            <span class="subdomain-suffix">.crm.examsranker.com</span>
-          </div>
-
-          <small class="field-help">
-            Use lowercase letters, numbers and hyphens. This ID must be unique.
-          </small>
+          <label for="subdomain">Company Subdomain</label>
+          <input
+            type="text"
+            id="subdomain"
+            name="subdomain"
+            placeholder="yourcompany"
+            minlength="3"
+            maxlength="30"
+            pattern="[a-z0-9][a-z0-9-]*[a-z0-9]|[a-z0-9]{1,30}"
+            autocomplete="off"
+            required>
+          <span class="subdomain-hint">
+            Your workspace will use this unique company identifier.
+          </span>
         </div>
 
-        <div class="section-label">Owner / Admin Information</div>
-
         <div class="form-group">
-          <label for="ownerName">Owner / Admin Full Name *</label>
+          <label for="ownerName">Owner / Admin Name</label>
           <input
             type="text"
             id="ownerName"
             name="ownerName"
-            placeholder="Enter owner's full name"
+            placeholder="Enter your full name"
             minlength="2"
             maxlength="100"
             autocomplete="name"
-            required
-          >
+            required>
         </div>
 
         <div class="form-group">
-          <label for="email">Business Email Address *</label>
+          <label for="email">Business Email</label>
           <input
             type="email"
             id="email"
             name="email"
-            placeholder="name@company.com"
+            placeholder="you@company.com"
+            maxlength="254"
             autocomplete="email"
-            required
-          >
+            required>
         </div>
 
         <div class="form-group">
-          <label for="phone">Mobile Number *</label>
+          <label for="phone">Mobile Number</label>
           <input
             type="tel"
             id="phone"
             name="phone"
-            placeholder="10-digit mobile number"
+            placeholder="10-digit Indian mobile number"
             inputmode="numeric"
             pattern="[6-9][0-9]{9}"
-            minlength="10"
             maxlength="10"
             autocomplete="tel-national"
-            required
-          >
-          <small class="field-help">
-            Enter a valid 10-digit Indian mobile number.
-          </small>
+            required>
         </div>
 
-        <label class="terms">
-          <input type="checkbox" id="acceptTerms" required>
+        <label class="terms-row">
+          <input type="checkbox" id="terms" required>
           <span>
-            I agree to the PRIME CRM
-            <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>
-            and
-            <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.
-            I confirm that the information provided is correct.
+            I agree to the PRIME CRM terms, privacy policy and company
+            registration review process.
           </span>
         </label>
 
-        <button
-          type="submit"
-          class="register-button"
-          id="registerButton"
-        >
+        <button type="submit" id="registerButton" class="register-button">
           Register Company
         </button>
 
@@ -423,131 +405,420 @@
 
       <div class="login-link">
         Already have an account?
-        <a href="/login.html">Sign In</a>
+        <a href="/login.html">Login here</a>
       </div>
 
     </section>
 
-    <a href="/" class="back-home">← Back to Homepage</a>
+    <!-- OTP Verification -->
+    <section id="otpSection" class="hidden">
 
-  </main>
+      <h2 class="register-heading">Verify Your Email</h2>
 
-  <script>
-    "use strict";
+      <p class="register-description">
+        We have sent a 6-digit verification code to:
+        <br>
+        <span id="otpEmail" class="otp-email"></span>
+      </p>
 
-    const registerForm = document.getElementById("registerForm");
-    const registerButton = document.getElementById("registerButton");
-    const registerMessage = document.getElementById("registerMessage");
+      <div id="otpMessage"
+           class="status-message"
+           role="alert"
+           aria-live="polite"></div>
 
-    const companyNameInput = document.getElementById("companyName");
-    const subdomainInput = document.getElementById("subdomain");
+      <form id="otpForm">
 
-    let subdomainManuallyEdited = false;
+        <div class="otp-inputs" aria-label="Six digit verification code">
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1" required>
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2" required>
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3" required>
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4" required>
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5" required>
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6" required>
+        </div>
 
-    function showMessage(message, type) {
-      registerMessage.textContent = message;
-      registerMessage.className = "message " + type;
+        <p class="otp-help">
+          Enter the verification code from your email inbox.
+          Check your spam folder if you cannot find it.
+        </p>
+
+        <button type="submit" id="verifyButton" class="register-button">
+          Verify Email
+        </button>
+
+      </form>
+
+      <div class="resend-row">
+        Didn't receive the code?
+        <button type="button" id="resendButton" class="resend-button" disabled>
+          Resend OTP in <span id="countdown">60</span>s
+        </button>
+      </div>
+
+      <button type="button" id="backButton" class="back-button">
+        ← Back to registration
+      </button>
+
+    </section>
+
+    <!-- Registration Complete -->
+    <section id="completeSection" class="hidden">
+
+      <div class="success-icon" aria-hidden="true">✓</div>
+
+      <h2 class="register-heading" style="text-align:center">
+        Email Verified!
+      </h2>
+
+      <p class="register-description" style="text-align:center">
+        Your company registration request has been submitted successfully.
+        Our admin team will review your request before activating your
+        company workspace.
+      </p>
+
+      <div class="status-message success" style="display:block">
+        Email verification completed.
+        <br>
+        Registration status: Pending Admin Approval.
+      </div>
+
+      <a href="/login.html"
+         class="register-button"
+         style="display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box">
+        Go to Login
+      </a>
+
+    </section>
+
+  </section>
+</main>
+
+<script>
+"use strict";
+
+document.addEventListener("DOMContentLoaded", () => {
+  const registrationSection = document.getElementById("registrationSection");
+  const otpSection = document.getElementById("otpSection");
+  const completeSection = document.getElementById("completeSection");
+
+  const registrationForm = document.getElementById("registrationForm");
+  const otpForm = document.getElementById("otpForm");
+
+  const registrationButton = document.getElementById("registerButton");
+  const verifyButton = document.getElementById("verifyButton");
+  const resendButton = document.getElementById("resendButton");
+
+  const registrationMessage = document.getElementById("registrationMessage");
+  const otpMessage = document.getElementById("otpMessage");
+
+  const otpEmail = document.getElementById("otpEmail");
+  const otpDigits = Array.from(document.querySelectorAll(".otp-digit"));
+
+  const countdownElement = document.getElementById("countdown");
+  const backButton = document.getElementById("backButton");
+
+  let verifiedEmail = "";
+  let resendTimer = null;
+  let remainingSeconds = 0;
+
+  function showMessage(element, message, type) {
+    element.textContent = message;
+    element.className = "status-message " + type;
+  }
+
+  function clearMessage(element) {
+    element.textContent = "";
+    element.className = "status-message";
+  }
+
+  async function postJSON(url, data) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
+
+    let result;
+
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error("Invalid server response. Please try again.");
     }
 
-    function createSlug(value) {
-      return value
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 30)
-        .replace(/-+$/g, "");
+    if (!response.ok || !result.success) {
+      const error = new Error(
+        result.message || "Something went wrong."
+      );
+
+      error.status = response.status;
+      error.retryAfterSeconds = result.retryAfterSeconds;
+
+      throw error;
     }
 
-    companyNameInput.addEventListener("input", () => {
-      if (!subdomainManuallyEdited) {
-        subdomainInput.value = createSlug(companyNameInput.value);
+    return result;
+  }
+
+  function switchSection(section) {
+    registrationSection.classList.toggle(
+      "hidden",
+      section !== "registration"
+    );
+
+    otpSection.classList.toggle(
+      "hidden",
+      section !== "otp"
+    );
+
+    completeSection.classList.toggle(
+      "hidden",
+      section !== "complete"
+    );
+  }
+
+  function clearOTP() {
+    otpDigits.forEach(input => {
+      input.value = "";
+    });
+  }
+
+  function stopCountdown() {
+    if (resendTimer) {
+      clearInterval(resendTimer);
+      resendTimer = null;
+    }
+  }
+
+  function startCountdown(seconds = 60) {
+    stopCountdown();
+
+    remainingSeconds = seconds;
+    resendButton.disabled = true;
+
+    function updateCountdown() {
+      countdownElement.textContent = String(remainingSeconds);
+
+      if (remainingSeconds <= 0) {
+        stopCountdown();
+        resendButton.disabled = false;
+        resendButton.textContent = "Resend OTP";
+        return;
+      }
+
+      resendButton.innerHTML =
+        'Resend OTP in <span id="countdown">' +
+        remainingSeconds +
+        "</span>s";
+
+      remainingSeconds -= 1;
+    }
+
+    updateCountdown();
+    resendTimer = setInterval(updateCountdown, 1000);
+  }
+
+  function normalizeSubdomain(value) {
+    return value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]/g, "")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  document.getElementById("subdomain").addEventListener("input", event => {
+    event.target.value = normalizeSubdomain(event.target.value);
+  });
+
+  document.getElementById("phone").addEventListener("input", event => {
+    event.target.value = event.target.value
+      .replace(/\D/g, "")
+      .slice(0, 10);
+  });
+
+  // Submit company registration.
+  registrationForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    clearMessage(registrationMessage);
+
+    if (!registrationForm.reportValidity()) return;
+
+    const payload = {
+      companyName: document.getElementById("companyName").value.trim(),
+      subdomain: document.getElementById("subdomain").value.trim(),
+      ownerName: document.getElementById("ownerName").value.trim(),
+      email: document.getElementById("email").value.trim().toLowerCase(),
+      phone: document.getElementById("phone").value.trim()
+    };
+
+    registrationButton.disabled = true;
+    registrationButton.textContent = "Submitting...";
+
+    try {
+      const result = await postJSON(
+        "/api/auth/register-company",
+        payload
+      );
+
+      verifiedEmail = result.data.email;
+      otpEmail.textContent = verifiedEmail;
+
+      clearOTP();
+      clearMessage(otpMessage);
+      switchSection("otp");
+      startCountdown(result.data.resendAfterSeconds || 60);
+
+      otpDigits[0].focus();
+
+    } catch (error) {
+      showMessage(
+        registrationMessage,
+        error.message,
+        "error"
+      );
+    } finally {
+      registrationButton.disabled = false;
+      registrationButton.textContent = "Register Company";
+    }
+  });
+
+  // OTP digit navigation and paste support.
+  otpDigits.forEach((input, index) => {
+    input.addEventListener("input", () => {
+      input.value = input.value.replace(/\D/g, "").slice(0, 1);
+
+      if (input.value && index < otpDigits.length - 1) {
+        otpDigits[index + 1].focus();
       }
     });
 
-    subdomainInput.addEventListener("input", () => {
-      subdomainManuallyEdited = true;
-
-      subdomainInput.value = subdomainInput.value
-        .toLowerCase()
-        .replace(/[^a-z0-9-]/g, "")
-        .replace(/-{2,}/g, "-")
-        .slice(0, 30);
+    input.addEventListener("keydown", event => {
+      if (
+        event.key === "Backspace" &&
+        !input.value &&
+        index > 0
+      ) {
+        otpDigits[index - 1].focus();
+      }
     });
 
-    registerForm.addEventListener("submit", async (event) => {
+    input.addEventListener("paste", event => {
       event.preventDefault();
 
-      if (!registerForm.reportValidity()) {
-        return;
-      }
+      const pasted = event.clipboardData
+        .getData("text")
+        .replace(/\D/g, "")
+        .slice(0, 6);
 
-      const payload = {
-        companyName: companyNameInput.value.trim(),
-        ownerName: document.getElementById("ownerName").value.trim(),
-        email: document.getElementById("email").value.trim().toLowerCase(),
-        phone: document.getElementById("phone").value.trim(),
-        subdomain: subdomainInput.value.trim().toLowerCase()
-      };
-
-      if (!/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])?$/.test(payload.subdomain)) {
-        showMessage(
-          "Please enter a valid company ID. Use 3–30 lowercase letters, numbers or hyphens.",
-          "error"
-        );
-        return;
-      }
-
-      registerButton.disabled = true;
-      registerButton.textContent = "Registering Company...";
-      registerMessage.className = "message";
-
-      try {
-        const response = await fetch("/api/auth/register-company", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const result = await response.json().catch(() => ({}));
-
-        if (!response.ok || result.success === false) {
-          throw new Error(
-            result.message ||
-            result.error ||
-            "Company registration failed. Please try again."
-          );
+      pasted.split("").forEach((digit, digitIndex) => {
+        if (otpDigits[digitIndex]) {
+          otpDigits[digitIndex].value = digit;
         }
+      });
 
-        const data = result.data || result;
-
-        showMessage(
-          data.message ||
-          result.message ||
-          "Your registration request has been submitted. Follow the verification instructions provided by the system.",
-          "success"
-        );
-
-        registerForm.reset();
-        subdomainManuallyEdited = false;
-
-        if (data.redirectUrl && data.redirectUrl.startsWith("/")) {
-          window.location.assign(data.redirectUrl);
-          return;
-        }
-
-      } catch (error) {
-        showMessage(
-          error.message || "Unable to register. Please try again.",
-          "error"
-        );
-      } finally {
-        registerButton.disabled = false;
-        registerButton.textContent = "Register Company";
-      }
+      const nextEmpty = otpDigits.find(input => !input.value);
+      (nextEmpty || otpDigits[5]).focus();
     });
-  </script>
+  });
+
+  // Verify email OTP.
+  otpForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    clearMessage(otpMessage);
+
+    const otp = otpDigits.map(input => input.value).join("");
+
+    if (!/^\d{6}$/.test(otp)) {
+      showMessage(
+        otpMessage,
+        "Please enter all 6 digits of your OTP.",
+        "error"
+      );
+      return;
+    }
+
+    verifyButton.disabled = true;
+    verifyButton.textContent = "Verifying...";
+
+    try {
+      const result = await postJSON(
+        "/api/auth/verify-otp",
+        {
+          email: verifiedEmail,
+          otp
+        }
+      );
+
+      stopCountdown();
+      switchSection("complete");
+
+    } catch (error) {
+      showMessage(
+        otpMessage,
+        error.message,
+        "error"
+      );
+    } finally {
+      verifyButton.disabled = false;
+      verifyButton.textContent = "Verify Email";
+    }
+  });
+
+  // Resend OTP.
+  resendButton.addEventListener("click", async () => {
+    if (!verifiedEmail || resendButton.disabled) return;
+
+    clearMessage(otpMessage);
+    resendButton.disabled = true;
+    resendButton.textContent = "Sending...";
+
+    try {
+      const result = await postJSON(
+        "/api/auth/send-otp",
+        {
+          email: verifiedEmail
+        }
+      );
+
+      clearOTP();
+      showMessage(
+        otpMessage,
+        result.message,
+        "success"
+      );
+
+      startCountdown(
+        result.data.resendAfterSeconds || 60
+      );
+
+      otpDigits[0].focus();
+
+    } catch (error) {
+      showMessage(
+        otpMessage,
+        error.message,
+        "error"
+      );
+
+      if (error.retryAfterSeconds) {
+        startCountdown(error.retryAfterSeconds);
+      } else {
+        resendButton.disabled = false;
+        resendButton.textContent = "Resend OTP";
+      }
+    }
+  });
+
+  // Return to registration form.
+  backButton.addEventListener("click", () => {
+    stopCountdown();
+    clearMessage(otpMessage);
+    switchSection("registration");
+  });
+});
+</script>
+
 </body>
 </html>
