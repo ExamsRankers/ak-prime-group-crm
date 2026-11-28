@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d19">
+
+  <title>Login | PRIME CRM</title>
+  <meta name="description" content="Secure login to your PRIME CRM account.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(214,173,85,.13), transparent 32%),
+        #080d19;
+      color: #fff;
+      font-family: "DM Sans", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .login-brand {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 17px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #f2d58d, #b88935);
+      color: #080d19;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .login-brand h1 {
+      margin: 0;
+      font-size: 27px;
+      letter-spacing: 2px;
+    }
+
+    .login-brand h1 span {
+      color: #d6ad55;
+    }
+
+    .login-brand p {
+      color: #9ba7ba;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .login-card {
+      background: #10192b;
+      border: 1px solid rgba(214,173,85,.2);
+      border-radius: 20px;
+      padding: 34px;
+      box-shadow: 0 25px 70px rgba(0,0,0,.35);
+    }
+
+    .login-card h2 {
+      font-size: 24px;
+      margin: 0 0 8px;
+    }
+
+    .login-subtitle {
+      color: #9ba7ba;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 9px;
+      color: #e5e9f0;
+    }
+
+    .form-group input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 14px 15px;
+      background: #080d19;
+      border: 1px solid #29364b;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border .2s, box-shadow .2s;
+    }
+
+    .form-group input:focus {
+      border-color: #d6ad55;
+      box-shadow: 0 0 0 3px rgba(214,173,85,.12);
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 70px;
+    }
+
+    .show-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: #d6ad55;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .login-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 5px 0 24px;
+      font-size: 13px;
+    }
+
+    .remember {
+      color: #aab5c6;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .login-options a,
+    .login-footer a {
+      color: #e5c477;
+      text-decoration: none;
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f2d58d, #c2933e);
+      color: #080d19;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s, opacity .2s;
+    }
+
+    .login-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .login-button:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .message.error {
+      display: block;
+      background: rgba(220,53,69,.12);
+      color: #ff9da5;
+      border: 1px solid rgba(220,53,69,.3);
+    }
+
+    .message.success {
+      display: block;
+      background: rgba(40,167,69,.12);
+      color: #8de0a2;
+      border: 1px solid rgba(40,167,69,.3);
+    }
+
+    .login-footer {
+      text-align: center;
+      color: #9ba7ba;
+      font-size: 13px;
+      margin-top: 24px;
+    }
+
+    .back-home {
+      display: block;
+      text-align: center;
+      margin-top: 22px;
+      color: #aab5c6;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .back-home:hover {
+      color: #e5c477;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 15px; }
+      .login-card { padding: 25px 20px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="login-wrapper">
+
+    <div class="login-brand">
+      <div class="brand-icon">P</div>
+      <h1>PRIME <span>CRM</span></h1>
+      <p>Apni Company, Apna System, Apni Speed</p>
+    </div>
+
+    <section class="login-card">
+      <h2>Welcome Back!</h2>
+      <p class="login-subtitle">Sign in to access your CRM dashboard.</p>
+
+      <div id="loginMessage" class="message" role="alert" aria-live="polite"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your registered email"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              minlength="8"
+              required
+            >
+            <button
+              type="button"
+              class="show-password"
+              id="togglePassword"
+              aria-label="Show password"
+              aria-pressed="false"
+            >Show</button>
+          </div>
+        </div>
+
+        <div class="login-options">
+          <label class="remember">
+            <input type="checkbox" id="rememberMe">
+            Remember me
+          </label>
+          <a href="/forgot-password.html">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="login-button" id="loginButton">
+          Sign In to PRIME CRM
+        </button>
+      </form>
+
+      <div class="login-footer">
+        Don't have an account?
+        <a href="/register.html">Create Account</a>
+      </div>
+    </section>
+
+    <a href="/" class="back-home">← Back to Homepage</a>
+
+  </main>
+
+  <script>
+    "use strict";
+
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const loginMessage = document.getElementById("loginMessage");
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+
+    function showMessage(message, type) {
+      loginMessage.textContent = message;
+      loginMessage.className = "message " + type;
+    }
+
+    togglePassword.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+
+      passwordInput.type = isPassword ? "text" : "password";
+      togglePassword.textContent = isPassword ? "Hide" : "Show";
+      togglePassword.setAttribute("aria-pressed", String(isPassword));
+      togglePassword.setAttribute(
+        "aria-label",
+        isPassword ? "Hide password" : "Show password"
+      );
+    });
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showMessage("Please enter your email and password.", "error");
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = "Signing In...";
+      loginMessage.className = "message";
+
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+          throw new Error(
+            result.message ||
+            result.error ||
+            "Invalid email or password. Please try again."
+          );
+        }
+
+        const data = result.data || result;
+        const token = data.token;
+        const user = data.user;
+
+        if (!token || !user) {
+          throw new Error("Login response is incomplete. Please contact support.");
+        }
+
+        // Keep the access token in this browser tab's session.
+        // Do not store passwords or tokens in URL parameters.
+        sessionStorage.setItem("prime_crm_token", token);
+        sessionStorage.setItem("prime_crm_user", JSON.stringify(user));
+
+        showMessage("Login successful! Redirecting...", "success");
+
+        const roleRoutes = {
+          super_admin: "/super-admin/index.html",
+          company_admin: "/company-admin/index.html",
+          manager: "/manager/index.html",
+          team_leader: "/manager/index.html",
+          telecaller: "/telecaller/index.html"
+        };
+
+        const destination = roleRoutes[user.role];
+
+        if (!destination) {
+          sessionStorage.removeItem("prime_crm_token");
+          sessionStorage.removeItem("prime_crm_user");
+          throw new Error("Your account role is not configured for dashboard access.");
+        }
+
+        window.location.replace(destination);
+
+      } catch (error) {
+        showMessage(error.message || "Unable to login. Please try again.", "error");
+        loginButton.disabled = false;
+        loginButton.textContent = "Sign In to PRIME CRM";
+      }
+    });
+  </script>
+</body>
+</html>
