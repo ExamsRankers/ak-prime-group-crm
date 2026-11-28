@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>Audit Logs | PRIME CRM</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080d18;
+      --sidebar: #0b1220;
+      --panel: #101a2b;
+      --panel2: #142136;
+      --border: rgba(255,255,255,.075);
+      --gold: #d6ad61;
+      --gold-light: #f0d39a;
+      --text: #f4f5f8;
+      --muted: #8c9bb0;
+      --green: #32c997;
+      --red: #ff7777;
+      --blue: #69aaff;
+      --purple: #b49aff;
+      --orange: #ffb36b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 25px 16px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s ease;
+    }
+
+    .brand {
+      padding: 4px 12px 27px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-name {
+      color: var(--gold-light);
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 3px;
+      margin-top: 5px;
+    }
+
+    .nav-label {
+      color: #62738b;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      padding: 25px 12px 10px;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 5px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: #a6b3c6;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: rgba(214,173,97,.11);
+      color: var(--gold-light);
+    }
+
+    .nav-icon {
+      width: 19px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding: 18px 8px 0;
+    }
+
+    .admin-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #765b30, #e5c47f);
+      display: grid;
+      place-items: center;
+      color: #111;
+      font-weight: 800;
+    }
+
+    .admin-name {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .admin-role {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 3px;
+    }
+
+    .logout {
+      width: 100%;
+      border: 1px solid var(--border);
+      color: #ff9292;
+      background: transparent;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .main {
+      margin-left: 250px;
+      width: calc(100% - 250px);
+      max-width: 1700px;
+      padding: 30px 34px 50px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-family: "Playfair Display", serif;
+      font-size: 30px;
+      color: var(--gold-light);
+    }
+
+    .page-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 7px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--green);
+      font-size: 11px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .refresh-btn,
+    .primary-btn {
+      border: 1px solid rgba(214,173,97,.4);
+      background: rgba(214,173,97,.1);
+      color: var(--gold-light);
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: white;
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 19px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .stat-value {
+      font-size: 27px;
+      font-weight: 800;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-description {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 7px;
+    }
+
+    .gold { color: var(--gold-light); }
+    .green { color: var(--green); }
+    .blue { color: var(--blue); }
+    .purple { color: var(--purple); }
+
+    .filter-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .filter-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(4, 1fr) auto;
+      gap: 11px;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-width: 0;
+      padding: 10px;
+      background: #0b1423;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      outline: none;
+      font-size: 11px;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--gold);
+    }
+
+    .field option {
+      background: #101a2b;
+    }
+
+    .table-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .table-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .table-subtitle {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 5px;
+    }
+
+    .record-count {
+      color: var(--gold-light);
+      font-size: 11px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 950px;
+      border-collapse: collapse;
+    }
+
+    th {
+      color: #71839a;
+      font-size: 10px;
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 15px 10px;
+      font-size: 11px;
+      color: #d0d8e4;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: rgba(255,255,255,.018);
+    }
+
+    .actor {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 160px;
+    }
+
+    .actor-avatar {
+      width: 31px;
+      height: 31px;
+      border-radius: 8px;
+      background: rgba(214,173,97,.13);
+      color: var(--gold-light);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .actor-name {
+      color: #f4f5f8;
+      font-weight: 700;
+    }
+
+    .actor-email {
+      color: var(--muted);
+      font-size: 9px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 8px;
+      border-radius: 5px;
+      background: rgba(105,170,255,.1);
+      color: var(--blue);
+      font-size: 9px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.role {
+      background: rgba(180,154,255,.1);
+      color: var(--purple);
+    }
+
+    .badge.action {
+      background: rgba(214,173,97,.1);
+      color: var(--gold-light);
+    }
+
+    .description {
+      max-width: 250px;
+      line-height: 1.5;
+      color: #c0ccdc;
+    }
+
+    .details-btn {
+      background: transparent;
+      color: var(--gold-light);
+      border: 1px solid rgba(214,173,97,.3);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 10px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 15px;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .page-info {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .page-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .page-buttons button {
+      background: var(--panel2);
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .page-buttons button:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .alert.error {
+      display: block;
+      color: #ffaaaa;
+      background: rgba(255,119,119,.09);
+      border: 1px solid rgba(255,119,119,.25);
+    }
+
+    .alert.success {
+      display: block;
+      color: #7ce0bd;
+      background: rgba(50,201,151,.08);
+      border: 1px solid rgba(50,201,151,.2);
+    }
+
+    .loading {
+      opacity: .55;
+      pointer-events: none;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0,0,0,.75);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(550px, 100%);
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #111d30;
+      border: 1px solid rgba(214,173,97,.25);
+      border-radius: 13px;
+      padding: 23px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      color: var(--gold-light);
+      font-family: "Playfair Display", serif;
+      font-size: 21px;
+    }
+
+    .close-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 23px;
+    }
+
+    .detail-row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-label {
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+
+    .detail-value {
+      color: #f1f3f7;
+      font-size: 12px;
+      margin-top: 6px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .metadata {
+      background: #091321;
+      padding: 12px;
+      border-radius: 7px;
+      overflow-x: auto;
+      color: #a9c6e8;
+      font-size: 10px;
+      margin-top: 8px;
+      white-space: pre-wrap;
+    }
+
+    .overlay {
+      display: none;
+    }
+
+    @media (max-width: 1250px) {
+      .filters {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 950px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.65);
+        z-index: 15;
+      }
+
+      .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 24px 20px 40px;
+      }
+
+      .menu-btn {
+        display: block;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .main {
+        padding: 19px 12px 35px;
+      }
+
+      .page-title {
+        font-size: 23px;
+      }
+
+      .live-status {
+        display: none;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .stats-grid {
+        gap: 9px;
+      }
+
+      .stat-card {
+        padding: 14px;
+      }
+
+      .stat-value {
+        font-size: 21px;
+      }
+
+      .filters {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .filters .search-field {
+        grid-column: 1 / -1;
+      }
+
+      .table-panel {
+        padding: 13px;
+      }
+
+      .pagination {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-name">PRIME CRM</div>
+    <div class="brand-sub">BUSINESS MANAGEMENT</div>
+  </div>
+
+  <div class="nav-label">Super Admin</div>
+
+  <nav class="nav">
+    <a href="/super-admin/index.html">
+      <span class="nav-icon">⌂</span> Dashboard
+    </a>
+    <a href="/super-admin/registrations.html">
+      <span class="nav-icon">▤</span> Registrations
+    </a>
+    <a href="/super-admin/companies.html">
+      <span class="nav-icon">▦</span> Companies
+    </a>
+    <a href="/super-admin/users.html">
+      <span class="nav-icon">♙</span> Users
+    </a>
+    <a href="/super-admin/plans.html">
+      <span class="nav-icon">◇</span> Plans
+    </a>
+    <a href="/super-admin/billing.html">
+      <span class="nav-icon">₹</span> Billing
+    </a>
+    <a href="/super-admin/reports.html">
+      <span class="nav-icon">▥</span> Reports
+    </a>
+    <a href="/super-admin/audit-logs.html" class="active">
+      <span class="nav-icon">◷</span> Audit Logs
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="admin-info">
+      <div class="avatar">SA</div>
+      <div>
+        <div class="admin-name">Super Admin</div>
+        <div class="admin-role">Full System Access</div>
+      </div>
+    </div>
+    <button class="logout" id="logoutBtn">↪ Logout</button>
+  </div>
+</aside>
+
+<div class="overlay" id="overlay"></div>
+
+<main class="main" id="mainContent">
+
+  <header class="topbar">
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <div>
+        <h1 class="page-title">Audit Activity</h1>
+        <p class="page-subtitle">Monitor important actions across your PRIME CRM platform</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="live-status">
+        <span class="live-dot"></span>
+        API Connected
+      </div>
+      <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
+    </div>
+  </header>
+
+  <div id="alertBox" class="alert" role="status" aria-live="polite"></div>
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-label">Total Activities</div>
+      <div class="stat-value gold" id="totalActivities">—</div>
+      <div class="stat-description">Matching current filters</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-label">Activity Types</div>
+      <div class="stat-value blue" id="activityTypes">—</div>
+      <div class="stat-description">Distinct action categories</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-label">Active Modules</div>
+      <div class="stat-value purple" id="activeModules">—</div>
+      <div class="stat-description">Modules with recorded activity</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-label">Top Actor Activities</div>
+      <div class="stat-value green" id="topActorCount">—</div>
+      <div class="stat-description" id="topActorName">Most active recorded user</div>
+    </article>
+  </section>
+
+  <section class="filter-panel">
+    <h2 class="filter-title">Filter Activity Logs</h2>
+
+    <div class="filters">
+
+      <div class="field search-field">
+        <label for="searchInput">Search</label>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Name, email, action..."
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="field">
+        <label for="actionFilter">Action</label>
+        <select id="actionFilter">
+          <option value="">All Actions</option>
+          <option value="login">Login</option>
+          <option value="logout">Logout</option>
+          <option value="user.created">User Created</option>
+          <option value="user.suspended">User Suspended</option>
+          <option value="company.approved">Company Approved</option>
+          <option value="company.suspended">Company Suspended</option>
+          <option value="lead.created">Lead Created</option>
+          <option value="lead.updated">Lead Updated</option>
+          <option value="system.note">System Note</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="moduleFilter">Module</label>
+        <select id="moduleFilter">
+          <option value="">All Modules</option>
+          <option value="auth">Authentication</option>
+          <option value="companies">Companies</option>
+          <option value="users">Users</option>
+          <option value="leads">Leads</option>
+          <option value="billing">Billing</option>
+          <option value="subscriptions">Subscriptions</option>
+          <option value="system">System</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="roleFilter">User Role</label>
+        <select id="roleFilter">
+          <option value="">All Roles</option>
+          <option value="super_admin">Super Admin</option>
+          <option value="company_admin">Company Admin</option>
+          <option value="manager">Manager</option>
+          <option value="team_leader">Team Leader</option>
+          <option value="telecaller">Telecaller</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="startDate">Start Date</label>
+        <input type="date" id="startDate">
+      </div>
+
+      <div class="field">
+        <label for="endDate">End Date</label>
+        <input type="date" id="endDate">
+      </div>
+
+      <button class="primary-btn" id="applyBtn">Apply Filters</button>
+    </div>
+  </section>
+
+  <section class="table-panel">
+    <div class="table-header">
+      <div>
+        <h2 class="table-title">Activity History</h2>
+        <p class="table-subtitle">Latest recorded CRM events</p>
+      </div>
+      <div class="record-count" id="recordCount">0 records</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Activity Time</th>
+            <th>Actor</th>
+            <th>Role</th>
+            <th>Action</th>
+            <th>Module</th>
+            <th>Description</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+
+        <tbody id="logsBody">
+          <tr>
+            <td colspan="7" class="empty">Loading activity logs...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <div class="page-info" id="pageInfo">Page 1</div>
+      <div class="page-buttons">
+        <button id="prevBtn" disabled>← Previous</button>
+        <button id="nextBtn" disabled>Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <p style="color:#687991;font-size:10px;line-height:1.7;margin-top:22px">
+    PRIME CRM Audit Monitoring · Records shown here depend on events actually written to the audit_logs collection.
+    This page does not independently capture all system activities.
+  </p>
+
+</main>
+
+<div class="modal" id="detailsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="modalTitle">Activity Details</h2>
+      <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const API_URL = "/api/super-admin/audit-logs";
+  const token = sessionStorage.getItem("prime_crm_token");
+
+  const $ = id => document.getElementById(id);
+
+  const state = {
+    page: 1,
+    limit: 25,
+    totalPages: 1,
+    loading: false,
+    logs: []
+  };
+
+  const main = $("mainContent");
+  const sidebar = $("sidebar");
+  const overlay = $("overlay");
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function formatLabel(value) {
+    return String(value || "Unknown")
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, char => char.toUpperCase());
+  }
+
+  function formatDate(value) {
+    if (!value) return "Unknown";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "Unknown";
+
+    return date.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function showAlert(message, type = "error") {
+    const box = $("alertBox");
+    box.className = "alert " + type;
+    box.textContent = message;
+  }
+
+  function hideAlert() {
+    $("alertBox").className = "alert";
+    $("alertBox").textContent = "";
+  }
+
+  function getFilters() {
+    const params = new URLSearchParams();
+
+    params.set("page", state.page);
+    params.set("limit", state.limit);
+
+    const fields = {
+      search: $("searchInput").value.trim(),
+      action: $("actionFilter").value,
+      module: $("moduleFilter").value,
+      role: $("roleFilter").value,
+      startDate: $("startDate").value,
+      endDate: $("endDate").value
+    };
+
+    for (const [key, value] of Object.entries(fields)) {
+      if (value) params.set(key, value);
+    }
+
+    return params;
+  }
+
+  function validateFilters() {
+    const start = $("startDate").value;
+    const end = $("endDate").value;
+
+    if (start && end && start > end) {
+      showAlert("Start date cannot be after end date.");
+      return false;
+    }
+
+    return true;
+  }
+
+  async function loadLogs() {
+    if (state.loading) return;
+
+    if (!token) {
+      window.location.replace("/login.html");
+      return;
+    }
+
+    if (!validateFilters()) return;
+
+    state.loading = true;
+    hideAlert();
+    main.classList.add("loading");
+    $("refreshBtn").disabled = true;
+    $("applyBtn").disabled = true;
+
+    try {
+      const params = getFilters();
+
+      const response = await fetch(`${API_URL}?${params.toString()}`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/json"
+        }
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 401 || response.status === 403) {
+        sessionStorage.removeItem("prime_crm_token");
+        sessionStorage.removeItem("prime_crm_user");
+        window.location.replace("/login.html");
+        return;
+      }
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to load audit logs.");
+      }
+
+      const data = result.data || {};
+
+      state.logs = Array.isArray(data.logs) ? data.logs : [];
+      state.totalPages = Math.max(
+        1,
+        Number(data.pagination?.totalPages || 1)
+      );
+
+      renderSummary(data.summary || {});
+      renderLogs(state.logs, data.pagination || {});
+
+    } catch (error) {
+      console.error("Audit logs error:", error);
+      showAlert(error.message || "Unable to load activity logs.");
+
+      $("logsBody").innerHTML = `
+        <tr>
+          <td colspan="7" class="empty">Unable to load activity logs.</td>
+        </tr>
+      `;
+    } finally {
+      state.loading = false;
+      main.classList.remove("loading");
+      $("refreshBtn").disabled = false;
+      $("applyBtn").disabled = false;
+    }
+  }
+
+  function renderSummary(summary) {
+    $("totalActivities").textContent =
+      Number(summary.total || 0).toLocaleString("en-IN");
+
+    $("activityTypes").textContent =
+      Number(summary.actions?.length || 0);
+
+    $("activeModules").textContent =
+      Number(summary.modules?.length || 0);
+
+    const topActor = summary.topActors?.[0];
+
+    $("topActorCount").textContent =
+      topActor ? Number(topActor.count || 0).toLocaleString("en-IN") : "0";
+
+    $("topActorName").textContent =
+      topActor ? topActor.name : "No activity recorded";
+  }
+
+  function renderLogs(logs, pagination) {
+    const tbody = $("logsBody");
+
+    if (!logs.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="empty">
+            No activity records found for the selected filters.
+          </td>
+        </tr>
+      `;
+    } else {
+      tbody.innerHTML = logs.map((log, index) => {
+        const actorName = log.actorName || "Unknown User";
+        const initials = actorName
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(part => part[0])
+          .join("")
+          .toUpperCase() || "?";
+
+        return `
+          <tr>
+            <td>${escapeHTML(formatDate(log.createdAt))}</td>
+
+            <td>
+              <div class="actor">
+                <div class="actor-avatar">${escapeHTML(initials)}</div>
+                <div>
+                  <div class="actor-name">${escapeHTML(actorName)}</div>
+                  <div class="actor-email">${escapeHTML(log.actorEmail || "No email")}</div>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="badge role">
+                ${escapeHTML(formatLabel(log.actorRole))}
+              </span>
+            </td>
+
+            <td>
+              <span class="badge action">
+                ${escapeHTML(formatLabel(log.action))}
+              </span>
+            </td>
+
+            <td>
+              <span class="badge">
+                ${escapeHTML(formatLabel(log.module))}
+              </span>
+            </td>
+
+            <td>
+              <div class="description">
+                ${escapeHTML(log.description || "No description")}
+              </div>
+            </td>
+
+            <td>
+              <button class="details-btn" data-index="${index}">
+                View Details
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    const total = Number(pagination.total || 0);
+
+    $("recordCount").textContent =
+      `${total.toLocaleString("en-IN")} records`;
+
+    $("pageInfo").textContent =
+      `Page ${pagination.page || state.page} of ${Math.max(1, pagination.totalPages || 1)}`;
+
+    $("prevBtn").disabled = !pagination.hasPreviousPage;
+    $("nextBtn").disabled = !pagination.hasNextPage;
+  }
+
+  function addDetail(label, value) {
+    return `
+      <div class="detail-row">
+        <div class="detail-label">${escapeHTML(label)}</div>
+        <div class="detail-value">${escapeHTML(value || "Not available")}</div>
+      </div>
+    `;
+  }
+
+  function openDetails(index) {
+    const log = state.logs[index];
+
+    if (!log) return;
+
+    const content = [
+      addDetail("Activity ID", log.id),
+      addDetail("Actor Name", log.actorName),
+      addDetail("Actor Email", log.actorEmail),
+      addDetail("Actor Role", formatLabel(log.actorRole)),
+      addDetail("Action", formatLabel(log.action)),
+      addDetail("Module", formatLabel(log.module)),
+      addDetail("Description", log.description),
+      addDetail("Company ID", log.companyId),
+      addDetail("User ID", log.userId),
+      addDetail("Target Type", log.targetType),
+      addDetail("Target ID", log.targetId),
+      addDetail("IP Address", log.ipAddress),
+      addDetail("Date & Time", formatDate(log.createdAt))
+    ].join("");
+
+    const metadata = `
+      <div class="detail-row">
+        <div class="detail-label">Metadata</div>
+        <pre class="metadata">${escapeHTML(
+          JSON.stringify(log.metadata || {}, null, 2)
+        )}</pre>
+      </div>
+    `;
+
+    $("modalContent").innerHTML = content + metadata;
+    $("detailsModal").classList.add("open");
+    $("closeModal").focus();
+  }
+
+  function closeDetails() {
+    $("detailsModal").classList.remove("open");
+  }
+
+  function closeMenu() {
+    sidebar.classList.remove("open");
+    overlay.classList.remove("show");
+    $("menuBtn").setAttribute("aria-expanded", "false");
+  }
+
+  $("logsBody").addEventListener("click", event => {
+    const button = event.target.closest("[data-index]");
+
+    if (!button) return;
+
+    openDetails(Number(button.dataset.index));
+  });
+
+  $("menuBtn").addEventListener("click", () => {
+    const open = sidebar.classList.toggle("open");
+
+    overlay.classList.toggle("show", open);
+    $("menuBtn").setAttribute("aria-expanded", String(open));
+  });
+
+  overlay.addEventListener("click", closeMenu);
+
+  sidebar.querySelectorAll(".nav a").forEach(link => {
+    link.addEventListener("click", closeMenu);
+  });
+
+  $("refreshBtn").addEventListener("click", loadLogs);
+
+  $("applyBtn").addEventListener("click", () => {
+    state.page = 1;
+    loadLogs();
+  });
+
+  $("prevBtn").addEventListener("click", () => {
+    if (state.page > 1) {
+      state.page--;
+      loadLogs();
+    }
+  });
+
+  $("nextBtn").addEventListener("click", () => {
+    if (state.page < state.totalPages) {
+      state.page++;
+      loadLogs();
+    }
+  });
+
+  $("searchInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      state.page = 1;
+      loadLogs();
+    }
+  });
+
+  $("closeModal").addEventListener("click", closeDetails);
+
+  $("detailsModal").addEventListener("click", event => {
+    if (event.target === $("detailsModal")) {
+      closeDetails();
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeDetails();
+      closeMenu();
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", () => {
+    sessionStorage.removeItem("prime_crm_token");
+    sessionStorage.removeItem("prime_crm_user");
+    window.location.replace("/login.html");
+  });
+
+  loadLogs();
+
+})();
+</script>
+
+</body>
+</html>
