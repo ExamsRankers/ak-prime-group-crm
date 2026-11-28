@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AK PRIME GROUP | CRM</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#f5f7fb;color:#172033}
+.sidebar{width:250px;background:#101827;color:#a8b2c5;min-height:100vh}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+.nav-item:hover{background:#202c40;color:white}
+.nav-item.active{background:#4338ca;color:white}
+.card{background:white;border:1px solid #e8ebf2;border-radius:16px}
+input,select{outline:none}
+@media(max-width:800px){
+.sidebar{width:70px}
+.sidebar .nav-text,.sidebar .brand-text,.sidebar .section-label{display:none}
+.sidebar .nav-item{justify-content:center}
+.main-content{padding:16px!important}
+}
+</style>
+</head>
+
+<body>
+
+<div class="flex min-h-screen">
+
+<!-- SIDEBAR -->
+<aside class="sidebar p-4 flex flex-col">
+
+<div class="flex items-center gap-3 px-2 py-4 mb-6">
+<div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold">AK</div>
+<div class="brand-text">
+<div class="text-white font-extrabold text-sm">AK PRIME GROUP</div>
+<div class="text-xs text-slate-400">Property CRM</div>
+</div>
+</div>
+
+<div class="section-label text-xs uppercase tracking-widest px-3 mb-3">Workspace</div>
+
+<nav class="space-y-1">
+<div class="nav-item active" data-page="Dashboard"><i data-lucide="layout-dashboard"></i><span class="nav-text">Dashboard</span></div>
+<div class="nav-item" data-page="Leads"><i data-lucide="users"></i><span class="nav-text">Leads</span></div>
+<div class="nav-item" data-page="Calling"><i data-lucide="phone"></i><span class="nav-text">Calling Workspace</span></div>
+<div class="nav-item" data-page="Follow-ups"><i data-lucide="calendar-clock"></i><span class="nav-text">Follow-ups</span></div>
+<div class="nav-item" data-page="Site Visits"><i data-lucide="map-pin"></i><span class="nav-text">Site Visits</span></div>
+<div class="nav-item" data-page="Projects"><i data-lucide="building-2"></i><span class="nav-text">Projects</span></div>
+<div class="nav-item" data-page="Deals"><i data-lucide="handshake"></i><span class="nav-text">Deals & Bookings</span></div>
+<div class="nav-item" data-page="Commission"><i data-lucide="wallet"></i><span class="nav-text">Commission</span></div>
+</nav>
+
+<div class="section-label text-xs uppercase tracking-widest px-3 mt-8 mb-3">Management</div>
+
+<nav class="space-y-1">
+<div class="nav-item" data-page="Team"><i data-lucide="user-round"></i><span class="nav-text">Team Members</span></div>
+<div class="nav-item" data-page="Campaigns"><i data-lucide="megaphone"></i><span class="nav-text">Campaigns</span></div>
+<div class="nav-item" data-page="Reports"><i data-lucide="chart-no-axes-column"></i><span class="nav-text">Reports</span></div>
+<div class="nav-item" data-page="Settings"><i data-lucide="settings"></i><span class="nav-text">Settings</span></div>
+</nav>
+
+<div class="mt-auto pt-6">
+<div class="bg-slate-800 rounded-xl p-3 flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold">A</div>
+<div class="brand-text">
+<div class="text-white text-xs font-bold">Administrator</div>
+<div class="text-slate-400 text-xs">AK PRIME GROUP</div>
+</div>
+</div>
+</div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 min-w-0">
+
+<header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+<div>
+<div class="text-xs text-slate-400">AK PRIME GROUP / CRM</div>
+<h1 id="pageTitle" class="text-xl font-extrabold mt-1">Dashboard</h1>
+</div>
+
+<div class="flex items-center gap-3">
+<div class="hidden md:flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-lg text-sm text-slate-500">
+<i data-lucide="search" class="w-4"></i>
+<input placeholder="Search leads..." class="bg-transparent w-36">
+</div>
+<button class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
+<i data-lucide="bell"></i>
+</button>
+</div>
+</header>
+
+<div class="main-content p-7">
+
+<!-- WELCOME -->
+<div class="flex flex-wrap justify-between items-center gap-4 mb-7">
+<div>
+<h2 class="text-2xl font-extrabold">Welcome back, Admin 👋</h2>
+<p class="text-sm text-slate-500 mt-2">Here's what's happening with your property business.</p>
+</div>
+<button onclick="openLeadModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl text-sm font-bold flex items-center gap-2">
+<i data-lucide="plus" class="w-4"></i> Add New Lead
+</button>
+</div>
+
+<!-- STATS -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
+
+<div class="card p-5">
+<div class="flex justify-between items-center">
+<span class="text-sm text-slate-500 font-semibold">Total Leads</span>
+<div class="bg-indigo-50 text-indigo-600 p-2 rounded-lg"><i data-lucide="users"></i></div>
+</div>
+<div class="text-3xl font-extrabold mt-4" id="totalLeads">248</div>
+<div class="text-xs text-emerald-600 mt-2">+12% this month</div>
+</div>
+
+<div class="card p-5">
+<div class="flex justify-between items-center">
+<span class="text-sm text-slate-500 font-semibold">Site Visits</span>
+<div class="bg-orange-50 text-orange-600 p-2 rounded-lg"><i data-lucide="map-pin"></i></div>
+</div>
+<div class="text-3xl font-extrabold mt-4">36</div>
+<div class="text-xs text-emerald-600 mt-2">8 scheduled this week</div>
+</div>
+
+<div class="card p-5">
+<div class="flex justify-between items-center">
+<span class="text-sm text-slate-500 font-semibold">Bookings</span>
+<div class="bg-emerald-50 text-emerald-600 p-2 rounded-lg"><i data-lucide="handshake"></i></div>
+</div>
+<div class="text-3xl font-extrabold mt-4">12</div>
+<div class="text-xs text-emerald-600 mt-2">4 this month</div>
+</div>
+
+<div class="card p-5">
+<div class="flex justify-between items-center">
+<span class="text-sm text-slate-500 font-semibold">Commission</span>
+<div class="bg-amber-50 text-amber-600 p-2 rounded-lg"><i data-lucide="wallet"></i></div>
+</div>
+<div class="text-3xl font-extrabold mt-4">₹4.8L</div>
+<div class="text-xs text-slate-500 mt-2">Demo amount</div>
+</div>
+
+</div>
+
+<!-- CONTENT GRID -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+<!-- LEADS TABLE -->
+<div class="card xl:col-span-2 overflow-hidden">
+
+<div class="p-5 border-b border-slate-100 flex justify-between items-center">
+<div>
+<h3 class="font-extrabold">Recent Leads</h3>
+<p class="text-xs text-slate-500 mt-1">Latest customer enquiries</p>
+</div>
+<button onclick="showPage('Leads')" class="text-indigo-600 text-sm font-bold">View all</button>
+</div>
+
+<div class="overflow-x-auto">
+<table class="w-full text-left text-sm">
+<thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+<tr>
+<th class="p-4">Customer</th>
+<th class="p-4">Project</th>
+<th class="p-4">Status</th>
+<th class="p-4">Source</th>
+</tr>
+</thead>
+<tbody id="leadTable">
+<tr class="border-t border-slate-100">
+<td class="p-4"><div class="font-bold">Rahul Sharma</div><div class="text-xs text-slate-400">98765 43210</div></td>
+<td class="p-4">Radha Krishna Vatika</td>
+<td class="p-4"><span class="bg-amber-50 text-amber-700 px-2 py-1 rounded-md text-xs">Follow-up</span></td>
+<td class="p-4 text-slate-500">Instagram</td>
+</tr>
+<tr class="border-t border-slate-100">
+<td class="p-4"><div class="font-bold">Priya Verma</div><div class="text-xs text-slate-400">98765 12345</div></td>
+<td class="p-4">Radha Krishna Vatika</td>
+<td class="p-4"><span class="bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md text-xs">Site Visit</span></td>
+<td class="p-4 text-slate-500">Meta Ads</td>
+</tr>
+<tr class="border-t border-slate-100">
+<td class="p-4"><div class="font-bold">Amit Patel</div><div class="text-xs text-slate-400">98765 98765</div></td>
+<td class="p-4">Residential Plots</td>
+<td class="p-4"><span class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded-md text-xs">New Lead</span></td>
+<td class="p-4 text-slate-500">Referral</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- RIGHT COLUMN -->
+<div class="space-y-6">
+
+<div class="card p-5">
+<h3 class="font-extrabold">Today's Follow-ups</h3>
+<p class="text-xs text-slate-500 mt-1 mb-5">Your scheduled customer calls</p>
+
+<div class="space-y-4">
+<div class="flex gap-3">
+<div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="phone"></i></div>
+<div><div class="text-sm font-bold">Rahul Sharma</div><div class="text-xs text-slate-500">11:30 AM · Plot enquiry</div></div>
+</div>
+<div class="flex gap-3">
+<div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"><i data-lucide="calendar"></i></div>
+<div><div class="text-sm font-bold">Priya Verma</div><div class="text-xs text-slate-500">02:00 PM · Site visit</div></div>
+</div>
+</div>
+</div>
+
+<div class="card p-5">
+<h3 class="font-extrabold">Lead Sources</h3>
+<p class="text-xs text-slate-500 mt-1 mb-5">Demo distribution</p>
+<div class="space-y-4">
+<div><div class="flex justify-between text-xs mb-2"><span>Meta Ads</span><b>45%</b></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-2 bg-indigo-600 rounded-full w-[45%]"></div></div></div>
+<div><div class="flex justify-between text-xs mb-2"><span>Instagram</span><b>30%</b></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-2 bg-purple-500 rounded-full w-[30%]"></div></div></div>
+<div><div class="flex justify-between text-xs mb-2"><span>Referral</span><b>25%</b></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-2 bg-emerald-500 rounded-full w-[25%]"></div></div></div>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+</main>
+</div>
+
+<!-- ADD LEAD MODAL -->
+<div id="leadModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+<div class="bg-white rounded-2xl p-6 w-full max-w-md">
+<div class="flex justify-between items-center mb-5">
+<h3 class="text-xl font-extrabold">Add New Lead</h3>
+<button onclick="closeLeadModal()" class="text-slate-400"><i data-lucide="x"></i></button>
+</div>
+
+<form id="leadForm" class="space-y-4">
+<input id="leadName" required placeholder="Customer Name" class="w-full border rounded-xl p-3 text-sm">
+<input id="leadPhone" required placeholder="Phone Number" class="w-full border rounded-xl p-3 text-sm">
+<select id="leadProject" class="w-full border rounded-xl p-3 text-sm">
+<option>Radha Krishna Vatika</option>
+<option>Residential Plots</option>
+<option>Other Project</option>
+</select>
+<select id="leadSource" class="w-full border rounded-xl p-3 text-sm">
+<option>Meta Ads</option>
+<option>Instagram</option>
+<option>WhatsApp</option>
+<option>Referral</option>
+<option>Walk-in</option>
+</select>
+<button class="w-full bg-indigo-600 text-white rounded-xl p-3 font-bold">Save Lead</button>
+</form>
+</div>
+</div>
+
+<script>
+lucide.createIcons();
+
+function showPage(page){
+document.getElementById('pageTitle').textContent=page;
+document.querySelectorAll('.nav-item').forEach(item=>{
+item.classList.toggle('active',item.dataset.page===page);
+});
+}
+
+document.querySelectorAll('.nav-item').forEach(item=>{
+item.addEventListener('click',()=>showPage(item.dataset.page));
+});
+
+function openLeadModal(){
+const modal=document.getElementById('leadModal');
+modal.classList.remove('hidden');
+modal.classList.add('flex');
+}
+
+function closeLeadModal(){
+const modal=document.getElementById('leadModal');
+modal.classList.add('hidden');
+modal.classList.remove('flex');
+}
+
+document.getElementById('leadForm').addEventListener('submit',function(e){
+e.preventDefault();
+
+const name=document.getElementById('leadName').value;
+const phone=document.getElementById('leadPhone').value;
+const project=document.getElementById('leadProject').value;
+const source=document.getElementById('leadSource').value;
+
+const row=document.createElement('tr');
+row.className='border-t border-slate-100';
+
+const customer=document.createElement('td');
+customer.className='p-4';
+const customerName=document.createElement('div');
+customerName.className='font-bold';
+customerName.textContent=name;
+const customerPhone=document.createElement('div');
+customerPhone.className='text-xs text-slate-400';
+customerPhone.textContent=phone;
+customer.append(customerName,customerPhone);
+
+const projectCell=document.createElement('td');
+projectCell.className='p-4';
+projectCell.textContent=project;
+
+const status=document.createElement('td');
+status.className='p-4';
+const badge=document.createElement('span');
+badge.className='bg-indigo-50 text-indigo-700 px-2 py-1 rounded-md text-xs';
+badge.textContent='New Lead';
+status.appendChild(badge);
+
+const sourceCell=document.createElement('td');
+sourceCell.className='p-4 text-slate-500';
+sourceCell.textContent=source;
+
+row.append(customer,projectCell,status,sourceCell);
+document.getElementById('leadTable').prepend(row);
+
+const total=document.getElementById('totalLeads');
+total.textContent=Number(total.textContent)+1;
+
+this.reset();
+closeLeadModal();
+});
+
+</script>
+</body>
+</html>
