@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>Super Admin Dashboard | PRIME CRM</title>
+  <style>
+    :root {
+      --bg: #080d18;
+      --panel: #101827;
+      --panel-2: #151f30;
+      --border: #253247;
+      --gold: #d6ad61;
+      --gold-light: #f3d99e;
+      --text: #f5f6fa;
+      --muted: #9ba8bb;
+      --green: #36c98f;
+      --red: #f07878;
+      --blue: #70aaff;
+      --sidebar-width: 255px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    button, a { font: inherit; }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .layout { min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      width: var(--sidebar-width);
+      padding: 25px 17px;
+      background: #0d1523;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f1d99f, #a77b32);
+      color: #101522;
+      font-weight: 900;
+      font-size: 17px;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    .brand-subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1.4px;
+    }
+
+    .nav-label {
+      margin: 27px 10px 11px;
+      color: #718096;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      margin: 3px 0;
+      padding: 0 12px;
+      border-radius: 9px;
+      color: #aeb9c9;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--gold-light);
+      background: rgba(214, 173, 97, .12);
+    }
+
+    .nav-icon {
+      width: 22px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 15px 10px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .admin-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #26364e;
+      color: var(--gold-light);
+      font-weight: 800;
+    }
+
+    .profile-name { font-size: 12px; font-weight: 700; }
+    .profile-role { margin-top: 4px; color: var(--muted); font-size: 10px; }
+
+    .logout-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: #e6a1a1;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .main {
+      min-height: 100vh;
+      margin-left: var(--sidebar-width);
+      padding: 28px 32px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--panel);
+      color: white;
+      cursor: pointer;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .page-subtitle {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .system-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .date-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .welcome {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 25px;
+      padding: 27px;
+      border: 1px solid #574a32;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 90% 15%, rgba(214,173,97,.18), transparent 35%),
+        linear-gradient(120deg, #172235, #111a29);
+    }
+
+    .welcome h2 {
+      margin: 0 0 9px;
+      font-size: 23px;
+    }
+
+    .welcome p {
+      max-width: 600px;
+      margin: 0;
+      color: #b3bdcb;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .welcome-tag {
+      display: inline-block;
+      margin-top: 17px;
+      padding: 7px 11px;
+      border: 1px solid rgba(214,173,97,.4);
+      border-radius: 20px;
+      color: var(--gold-light);
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin: 28px 0 16px;
+    }
+
+    .section-heading h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .section-heading span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .stat-card {
+      min-height: 135px;
+      padding: 19px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--panel);
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: rgba(214,173,97,.12);
+      color: var(--gold-light);
+    }
+
+    .stat-number {
+      margin-top: 17px;
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+
+    .stat-note {
+      margin-top: 5px;
+      color: #8290a4;
+      font-size: 10px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
+      gap: 17px;
+      margin-top: 22px;
+    }
+
+    .panel {
+      padding: 21px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--panel);
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .panel-description {
+      margin: 7px 0 19px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .activity-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .activity-icon {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 9px;
+      background: #202e42;
+    }
+
+    .activity-title { font-size: 12px; font-weight: 700; }
+    .activity-desc { margin-top: 4px; color: var(--muted); font-size: 10px; }
+
+    .activity-count {
+      margin-left: auto;
+      color: var(--gold-light);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .quick-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .quick-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #131e2e;
+      color: #e4e9f1;
+      font-size: 12px;
+      transition: .2s;
+    }
+
+    .quick-link:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    .quick-link span:last-child {
+      color: var(--gold);
+      font-size: 17px;
+    }
+
+    .notice {
+      margin-top: 17px;
+      padding: 13px;
+      border: 1px solid rgba(112,170,255,.25);
+      border-radius: 9px;
+      background: rgba(112,170,255,.07);
+      color: #a9caff;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .error-message {
+      display: none;
+      margin: 15px 0;
+      padding: 12px 14px;
+      border: 1px solid rgba(240,120,120,.35);
+      border-radius: 9px;
+      background: rgba(240,120,120,.08);
+      color: #ffaaaa;
+      font-size: 12px;
+    }
+
+    .footer {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: #748196;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .sidebar-overlay { display: none; }
+
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 15;
+        background: rgba(0,0,0,.6);
+      }
+      .main { margin-left: 0; padding: 19px 15px 30px; }
+      .menu-btn { display: block; }
+      .page-title { font-size: 20px; }
+      .page-subtitle { font-size: 11px; }
+      .date-label { display: none; }
+      .welcome { padding: 21px; }
+      .welcome h2 { font-size: 19px; }
+      .stats-grid { gap: 10px; }
+      .stat-card { min-height: 120px; padding: 14px; }
+      .stat-number { font-size: 25px; }
+      .system-status { font-size: 0; padding: 10px; }
+      .system-status .status-dot { margin: 0; }
+    }
+
+    @media (max-width: 380px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">PR</div>
+        <div>
+          <div class="brand-name">PRIME CRM</div>
+          <div class="brand-subtitle">ADMIN CONTROL CENTER</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Main Menu</div>
+
+      <a class="nav-link active" href="/super-admin/index.html">
+        <span class="nav-icon">▦</span> Dashboard
+      </a>
+
+      <a class="nav-link" href="/super-admin/registrations.html">
+        <span class="nav-icon">▣</span> Registrations
+      </a>
+
+      <a class="nav-link" href="/super-admin/companies.html">
+        <span class="nav-icon">▤</span> Companies
+      </a>
+
+      <a class="nav-link" href="/super-admin/users.html">
+        <span class="nav-icon">♙</span> Users & Teams
+      </a>
+
+      <div class="nav-label">Business Management</div>
+
+      <a class="nav-link" href="/super-admin/plans.html">
+        <span class="nav-icon">◇</span> Subscription Plans
+      </a>
+
+      <a class="nav-link" href="/super-admin/billing.html">
+        <span class="nav-icon">₹</span> Billing & Payments
+      </a>
+
+      <a class="nav-link" href="/super-admin/reports.html">
+        <span class="nav-icon">▥</span> Reports
+      </a>
+
+      <div class="nav-label">System</div>
+
+      <a class="nav-link" href="/super-admin/settings.html">
+        <span class="nav-icon">⚙</span> Settings
+      </a>
+
+      <div class="sidebar-bottom">
+        <div class="admin-profile">
+          <div class="avatar" id="adminAvatar">A</div>
+          <div>
+            <div class="profile-name" id="adminName">Super Admin</div>
+            <div class="profile-role">System Administrator</div>
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutButton" type="button">
+          ↪ &nbsp; Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuButton"
+            type="button" aria-label="Open navigation"
+            aria-expanded="false" aria-controls="sidebar">
+            ☰
+          </button>
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">PRIME CRM Super Admin Overview</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="system-status">
+            <span class="status-dot"></span>
+            <span>Admin Panel</span>
+          </div>
+          <div class="date-label" id="currentDate"></div>
+        </div>
+      </header>
+
+      <section class="welcome">
+        <h2>Welcome to PRIME CRM Control Center</h2>
+        <p>
+          Manage company registrations, monitor platform activity and
+          control your multi-tenant CRM system from one central dashboard.
+        </p>
+        <span class="welcome-tag">APNI COMPANY · APNA SYSTEM · APNI SPEED</span>
+      </section>
+
+      <div class="error-message" id="errorMessage" role="alert"></div>
+
+      <div class="section-heading">
+        <h3>Platform Overview</h3>
+        <span id="lastUpdated">Loading statistics...</span>
+      </div>
+
+      <section class="stats-grid" aria-label="Platform statistics">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Total Registrations</span>
+            <span class="stat-icon">▣</span>
+          </div>
+          <div class="stat-number" id="totalRegistrations">—</div>
+          <div class="stat-note">All registration requests</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Pending Review</span>
+            <span class="stat-icon">◷</span>
+          </div>
+          <div class="stat-number" id="pendingRegistrations">—</div>
+          <div class="stat-note">Awaiting admin decision</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Approved</span>
+            <span class="stat-icon">✓</span>
+          </div>
+          <div class="stat-number" id="approvedRegistrations">—</div>
+          <div class="stat-note">Approved registration requests</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Email Verified</span>
+            <span class="stat-icon">✉</span>
+          </div>
+          <div class="stat-number" id="verifiedRegistrations">—</div>
+          <div class="stat-note">Verified registration emails</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <div class="panel">
+          <h3>Registration Activity</h3>
+          <p class="panel-description">
+            Current company registration review status.
+          </p>
+
+          <div class="activity-row">
+            <div class="activity-icon">◷</div>
+            <div>
+              <div class="activity-title">Pending Registrations</div>
+              <div class="activity-desc">Require review and action</div>
+            </div>
+            <div class="activity-count" id="activityPending">—</div>
+          </div>
+
+          <div class="activity-row">
+            <div class="activity-icon">✓</div>
+            <div>
+              <div class="activity-title">Approved Registrations</div>
+              <div class="activity-desc">Approved by Super Admin</div>
+            </div>
+            <div class="activity-count" id="activityApproved">—</div>
+          </div>
+
+          <div class="activity-row">
+            <div class="activity-icon">×</div>
+            <div>
+              <div class="activity-title">Rejected Registrations</div>
+              <div class="activity-desc">Registration requests declined</div>
+            </div>
+            <div class="activity-count" id="activityRejected">—</div>
+          </div>
+
+          <div class="activity-row">
+            <div class="activity-icon">✉</div>
+            <div>
+              <div class="activity-title">Email Verified</div>
+              <div class="activity-desc">Registration email confirmed</div>
+            </div>
+            <div class="activity-count" id="activityVerified">—</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Quick Actions</h3>
+          <p class="panel-description">
+            Open frequently used administration pages.
+          </p>
+
+          <div class="quick-actions">
+            <a class="quick-link" href="/super-admin/registrations.html">
+              <span>Review Registrations</span><span>→</span>
+            </a>
+
+            <a class="quick-link" href="/super-admin/companies.html">
+              <span>Manage Companies</span><span>→</span>
+            </a>
+
+            <a class="quick-link" href="/super-admin/users.html">
+              <span>Manage Users</span><span>→</span>
+            </a>
+
+            <a class="quick-link" href="/super-admin/plans.html">
+              <span>Subscription Plans</span><span>→</span>
+            </a>
+
+            <a class="quick-link" href="/super-admin/reports.html">
+              <span>View Reports</span><span>→</span>
+            </a>
+          </div>
+
+          <div class="notice">
+            <strong>Admin Security:</strong>
+            Never share your admin login credentials or API token.
+            Always log out when using a shared device.
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        © <span id="copyrightYear"></span> PRIME CRM.
+        All rights reserved.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TOKEN_KEY = "prime_crm_token";
+      const USER_KEY = "prime_crm_user";
+
+      const token = sessionStorage.getItem(TOKEN_KEY);
+
+      if (!token) {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      let currentUser = {};
+
+      try {
+        currentUser = JSON.parse(
+          sessionStorage.getItem(USER_KEY) || "{}"
+        );
+      } catch {
+        currentUser = {};
+      }
+
+      if (currentUser.role && currentUser.role !== "super_admin") {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      const $ = (id) => document.getElementById(id);
+
+      function showError(message) {
+        const element = $("errorMessage");
+        element.textContent = message;
+        element.style.display = "block";
+      }
+
+      function hideError() {
+        $("errorMessage").style.display = "none";
+      }
+
+      function setText(id, value) {
+        $(id).textContent = String(value ?? 0);
+      }
+
+      function formatDate(date) {
+        return new Intl.DateTimeFormat("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        }).format(date);
+      }
+
+      function setupProfile() {
+        const name =
+          currentUser.name ||
+          currentUser.ownerName ||
+          currentUser.email ||
+          "Super Admin";
+
+        setText("adminName", name);
+        setText("adminAvatar", name.charAt(0).toUpperCase());
+      }
+
+      async function loadDashboard() {
+        hideError();
+
+        try {
+          const response = await fetch(
+            "/api/super-admin/registrations?status=all&page=1&limit=1",
+            {
+              method: "GET",
+              headers: {
+                "Authorization": `Bearer ${token}`,
+                "Accept": "application/json"
+              },
+              cache: "no-store"
+            }
+          );
+
+          let result;
+
+          try {
+            result = await response.json();
+          } catch {
+            throw new Error("Server returned an invalid response.");
+          }
+
+          if (response.status === 401) {
+            await logout();
+            return;
+          }
+
+          if (response.status === 403) {
+            throw new Error("You do not have Super Admin permission.");
+          }
+
+          if (!response.ok || !result.success) {
+            throw new Error(
+              result.message || "Unable to load dashboard statistics."
+            );
+          }
+
+          const summary = result.data?.summary || {};
+
+          const pending = Number(summary.pending || 0);
+          const approved = Number(summary.approved || 0);
+          const rejected = Number(summary.rejected || 0);
+          const verified = Number(summary.emailVerified || 0);
+
+          setText("totalRegistrations", pending + approved + rejected);
+          setText("pendingRegistrations", pending);
+          setText("approvedRegistrations", approved);
+          setText("verifiedRegistrations", verified);
+
+          setText("activityPending", pending);
+          setText("activityApproved", approved);
+          setText("activityRejected", rejected);
+          setText("activityVerified", verified);
+
+          $("lastUpdated").textContent =
+            "Updated " + new Intl.DateTimeFormat("en-IN", {
+              hour: "2-digit",
+              minute: "2-digit"
+            }).format(new Date());
+
+        } catch (error) {
+          showError(error.message || "Dashboard loading failed.");
+          $("lastUpdated").textContent = "Unable to update";
+        }
+      }
+
+      async function logout() {
+        try {
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/json"
+            }
+          });
+        } catch {
+          // Clear local session even if the server is unavailable.
+        }
+
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(USER_KEY);
+        window.location.replace("/login.html");
+      }
+
+      const sidebar = $("sidebar");
+      const menuButton = $("menuButton");
+      const overlay = $("sidebarOverlay");
+
+      function closeSidebar() {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+
+      menuButton.addEventListener("click", () => {
+        const isOpen = sidebar.classList.toggle("open");
+        overlay.classList.toggle("show", isOpen);
+        menuButton.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      overlay.addEventListener("click", closeSidebar);
+
+      document.querySelectorAll(".sidebar .nav-link").forEach(link => {
+        link.addEventListener("click", closeSidebar);
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeSidebar();
+      });
+
+      $("logoutButton").addEventListener("click", logout);
+
+      $("currentDate").textContent = formatDate(new Date());
+      $("copyrightYear").textContent = new Date().getFullYear();
+
+      setupProfile();
+      loadDashboard();
+
+      // Refresh dashboard statistics every 60 seconds.
+      window.setInterval(loadDashboard, 60000);
+    })();
+  </script>
+</body>
+</html>
