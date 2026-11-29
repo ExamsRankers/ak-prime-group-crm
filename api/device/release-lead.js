@@ -4,6 +4,15 @@ import { connectDB } from "../../lib/mongodb.js";
 import { authenticateDeviceRequest } from "../../lib/device-auth.js";
 import { sendResponse } from "../../lib/response.js";
 
+const ALLOWED_RELEASE_REASONS = [
+  "call_completed",
+  "call_cancelled",
+  "call_failed",
+  "user_skipped",
+  "permission_denied",
+  "app_stopped"
+];
+
 function toObjectId(value) {
   if (value instanceof ObjectId) return value;
 
@@ -24,7 +33,13 @@ export default async function handler(req, res) {
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    return sendResponse(res, 405, false, "Method not allowed.");
+
+    return sendResponse(
+      res,
+      405,
+      false,
+      "Method not allowed."
+    );
   }
 
   try {
@@ -40,8 +55,10 @@ export default async function handler(req, res) {
     }
 
     const body = req.body || {};
+
     const requestedDeviceId = getString(body.deviceId, 100);
     const leadId = toObjectId(body.leadId);
+    const reason = getString(body.reason, 40).toLowerCase();
 
     if (requestedDeviceId !== String(device._id)) {
       return sendResponse(
@@ -61,6 +78,15 @@ export default async function handler(req, res) {
       );
     }
 
+    if (!ALLOWED_RELEASE_REASONS.includes(reason)) {
+      return sendResponse(
+        res,
+        400,
+        false,
+        "Invalid release reason."
+      );
+    }
+
     const db = await connectDB();
 
     const company = await db.collection("companies").findOne(
@@ -69,7 +95,9 @@ export default async function handler(req, res) {
         status: "active"
       },
       {
-        projection: { _id: 1 }
+        projection: {
+          _id: 1
+        }
       }
     );
 
@@ -84,6 +112,10 @@ export default async function handler(req, res) {
 
     const now = new Date();
 
+    /*
+     * Release only the claim owned by this device.
+     * A different device cannot release another device's lead.
+     */
     const result = await db.collection("leads").updateOne(
       {
         _id: leadId,
@@ -94,6 +126,8 @@ export default async function handler(req, res) {
       {
         $set: {
           callingStatus: "pending",
+          lastClaimReleaseReason: reason,
+          lastClaimReleasedAt: now,
           updatedAt: now
         },
         $unset: {
@@ -120,7 +154,9 @@ export default async function handler(req, res) {
       "Lead claim released successfully.",
       {
         leadId: String(leadId),
+        deviceId: String(device._id),
         callingStatus: "pending",
+        releaseReason: reason,
         releasedAt: now.toISOString()
       }
     );
